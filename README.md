@@ -18,7 +18,7 @@ Foodback automates data collection in an area that W&M Dining currently, to our 
 ## Our Proposed Workflow (subject to change)
 - Weekly-triggered webscraping script that collects menu information from the [dining website]("https://williamandmary.mydininghub.com/en/locations"). This is available without SSO, and will provide the basis for menu population in the app. The script collects: item name, description, calorie count, serving size, tags, and (optional) macros.
 - A relational database to store system-generated data and user interaction data (need to research what would be best).
-- A framework for our frontend (probably Next.js), which renders menu information for that day and provides the interface for which users can cast their votes.
+- A framework for our frontend (probably Next.js), which renders menu information for that day and provides the interface for which users can cast their votes/comment.
 
 ## Concerns
 - Content moderation is important here, we should be cautious about users commenting anything about food items. Prioritize reactions will be limited to upvotes, downvotes, and tags (thumbs up emoji, thumbs down emoji, fire emoji, vomit emoji, etc.); comments still available.

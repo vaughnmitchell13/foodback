@@ -19,14 +19,20 @@ async function Stations({ date, mealId }: { date: string; mealId: number }) {
   if (stations === null) return <p role="alert">Couldn’t load the menu. Please try again.</p>;
   if (stations.length === 0) return <p>No menu is available for this date and meal.</p>;
 
-  return stations.map((station) => (
-    <section key={station.id}>
-      <h2 className="text-lg font-semibold">{station.name}</h2>
-      <ul className="mt-1 list-disc space-y-1 pl-5">
-        {station.dishes.map((dish) => <li key={dish.id}>{dish.name}</li>)}
-      </ul>
-    </section>
-  ));
+  const votingLocked = stations.every((station) => station.dishes.every((dish) => !dish.canVote));
+  return (
+    <>
+      {votingLocked && <p className="text-sm text-muted-foreground">Voting is locked for this meal.</p>}
+      {stations.map((station) => (
+        <section key={station.id}>
+          <h2 className="text-lg font-semibold">{station.name}</h2>
+          <ul className="mt-1 list-disc space-y-1 pl-5">
+            {station.dishes.map((dish) => <li key={dish.id}>{dish.name}</li>)}
+          </ul>
+        </section>
+      ))}
+    </>
+  );
 }
 
 async function Menu({ searchParams }: MenuPageProps) {

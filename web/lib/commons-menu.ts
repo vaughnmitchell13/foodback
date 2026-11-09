@@ -11,7 +11,7 @@ export const meals = [
 type Station = {
   id: number;
   name: string;
-  dishes: { id: string; name: string }[];
+  dishes: { id: string; name: string; canVote: boolean }[];
 };
 
 export async function getCommonsMenu(date: string, mealId: number) {
@@ -22,7 +22,7 @@ export async function getCommonsMenu(date: string, mealId: number) {
   for (let offset = 0; ; offset += pageSize) {
     const { data, error } = await supabase
       .from("menu_offerings")
-      .select("offering_id, station_id, station_name, ...recipes(name)")
+      .select("offering_id, station_id, station_name, can_vote, ...recipes(name)")
       .eq("location_key", "commons-dining-hall")
       .eq("date", date)
       .eq("meal_period_id", mealId)
@@ -37,7 +37,7 @@ export async function getCommonsMenu(date: string, mealId: number) {
         station = { id: row.station_id, name: row.station_name, dishes: [] };
         stations.set(station.id, station);
       }
-      station.dishes.push({ id: row.offering_id, name: row.name });
+      station.dishes.push({ id: row.offering_id, name: row.name, canVote: row.can_vote });
     }
     if (data.length < pageSize) break;
   }

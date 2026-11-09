@@ -23,7 +23,9 @@ To enable the schedule, add `SUPABASE_URL` and `SUPABASE_SECRET_KEY` as reposito
 
 For a local check, run `uv run --locked python import_day.py --date 2026-11-10 --dry-run` from `python/`. This fetches and validates the meals without uploading them.
 
-Verified users can browse published menus in advance. The menu is read-only. When ratings are added, the database should allow a vote only after service begins for that offering's date and meal in Williamsburg.
+Verified users can browse published menus in advance. Each offering has a computed `can_vote` flag. For its service date in Williamsburg, breakfast unlocks at 7 a.m., lunch at 10 a.m., and dinner at 3:30 p.m. Votes remain eligible after the meal. Brunch is listed for weekends only, and both brunch and all-day stay locked because Commons publishes no start time for them. These rules use the regular [Commons hours](https://williamandmary.mydininghub.com/en/location/commons-dining-hall).
+
+The menu has no voting controls yet. The database accepts one `+1` or `-1` per verified W&M user and offering. It checks the offering and the database clock on every insert or change. The user ID comes from the signed-in session.
 
 ## Concerns
 - Content moderation is important here, we should be cautious about users commenting anything about food items. Prioritize reactions will be limited to upvotes, downvotes, and tags (thumbs up emoji, thumbs down emoji, fire emoji, vomit emoji, etc.); comments still available.

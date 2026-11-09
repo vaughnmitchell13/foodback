@@ -1,0 +1,6 @@
+.env
+.env.*
+!.env.example
+python/data/raw/
+python/data/processed/
+python/.venv

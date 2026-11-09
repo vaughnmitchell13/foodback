@@ -15,10 +15,15 @@ Foodback automates data collection in an area that W&M Dining currently, to our 
 - Meal planning: Workflow that recommends items based on your proposed intake that week
 - ...
 
-## Our Proposed Workflow (subject to change)
-- Weekly-triggered webscraping script that collects menu information from the [dining website]("https://williamandmary.mydininghub.com/en/locations"). This is available without SSO, and will provide the basis for menu population in the app. The script collects: item name, description, calorie count, serving size, tags, and (optional) macros.
-- A relational database to store system-generated data and user interaction data (need to research what would be best).
-- A framework for our frontend (probably Next.js), which renders menu information for that day and provides the interface for which users can cast their votes/comment.
+## Daily Commons menu import
+
+The [GitHub Actions workflow](.github/workflows/daily-commons-menu.yml) runs at 6:15 p.m. Eastern each day. It fetches breakfast, brunch, lunch, dinner, and all-day offerings for the next campus date and loads published meals into Supabase. If one meal fails, the batch attempts the remaining meals and reports which ones need a retry.
+
+To enable the schedule, add `SUPABASE_URL` and `SUPABASE_SECRET_KEY` as repository secrets under **Settings → Secrets and variables → Actions** and put the workflow on the default branch. To retry a date, open **Actions → Import Commons menu → Run workflow** and enter the service date. The loader uses the existing offering IDs when rerun.
+
+For a local check, run `uv run --locked python import_day.py --date 2026-11-10 --dry-run` from `python/`. This fetches and validates the meals without uploading them.
+
+Verified users can browse published menus in advance. The menu is read-only. When ratings are added, the database should allow a vote only after service begins for that offering's date and meal in Williamsburg.
 
 ## Concerns
 - Content moderation is important here, we should be cautious about users commenting anything about food items. Prioritize reactions will be limited to upvotes, downvotes, and tags (thumbs up emoji, thumbs down emoji, fire emoji, vomit emoji, etc.); comments still available.

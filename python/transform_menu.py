@@ -290,7 +290,7 @@ def transform_menu(menu_date: str, meal_name: str):
     products = data["products"]["items"]
     date_sku_map = data["locationRecipesMap"]["dateSkuMap"]
 
-    if {day["date"] for day in date_sku_map} != {menu_date}:
+    if (date_sku_map or products) and {day["date"] for day in date_sku_map} != {menu_date}:
         raise ValueError("Response date does not match requested date.")
 
     # Transform the products.
@@ -317,7 +317,8 @@ def transform_menu(menu_date: str, meal_name: str):
     print("Servings:", len(servings))
     print("Menu offerings:", len(offerings))
     print("Offering servings:", len(offering_servings))
-    print("Output:", output_dir)  
+    print("Output:", output_dir)
+    return len(offerings)
 
 def main():
     parser = argparse.ArgumentParser(description="Transform W&M Dining GraphQL menus.")

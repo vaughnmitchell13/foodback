@@ -133,10 +133,12 @@ def main():
 
     args = parser.parse_args()
 
-    menu_date = args.date.isoformat()
+    load_menu(args.date.isoformat(), args.meal, dry_run=args.dry_run)
 
+
+def load_menu(menu_date: str, meal_name: str, *, dry_run: bool = False) -> None:
     folder = PROCESSED_DIR / (
-        f"{LOCATION_KEY}_{menu_date}_{args.meal}"
+        f"{LOCATION_KEY}_{menu_date}_{meal_name}"
     )
 
     # Read every dataset before writing anything
@@ -153,7 +155,7 @@ def main():
     for table, rows in datasets.items():
         print(f"{table}: {len(rows)} records")
 
-    if args.dry_run:
+    if dry_run:
         print("Dry run complete. Nothing uploaded.")
         return
 

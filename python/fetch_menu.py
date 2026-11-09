@@ -258,8 +258,10 @@ def main():
 
     args = parser.parse_args()
 
-    menu_date = args.date.isoformat()
-    meal_name = args.meal
+    fetch_and_save_menu(args.date.isoformat(), args.meal)
+
+
+def fetch_and_save_menu(menu_date: str, meal_name: str) -> None:
     meal_period = MEAL_PERIODS[meal_name]
 
     print(
@@ -280,7 +282,7 @@ def main():
         day["date"] for day in date_maps
     }
 
-    if dates_returned != {menu_date}:
+    if (date_maps or result["products"]["items"]) and dates_returned != {menu_date}:
         raise RuntimeError(
             f"Unexpected menu dates: {dates_returned}"
         )

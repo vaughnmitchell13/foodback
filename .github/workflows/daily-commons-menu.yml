@@ -1,0 +1,40 @@
+name: Import Commons menu
+
+on:
+  schedule:
+    - cron: "15 18 * * *"
+      timezone: America/New_York
+  workflow_dispatch:
+    inputs:
+      menu_date:
+        description: "Service date (YYYY-MM-DD). Leave blank for tomorrow in Williamsburg."
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: commons-menu-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+      - run: uv sync --locked --no-dev
+      - name: Import all meals for the service date
+        env:
+          TZ: America/New_York
+          MENU_DATE: ${{ inputs.menu_date }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: .venv/bin/python import_day.py --date "${MENU_DATE:-$(date --date=tomorrow +%F)}"

@@ -4,3 +4,4 @@
 python/data/raw/
 python/data/processed/
 python/.venv
+__pycache__/

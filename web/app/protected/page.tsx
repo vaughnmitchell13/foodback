@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { DishVotes } from "@/components/dish-votes";
 import { LogoutButton } from "@/components/logout-button";
 import { Button } from "@/components/ui/button";
 import { getCommonsMenu, meals } from "@/lib/commons-menu";
@@ -26,8 +27,19 @@ async function Stations({ date, mealId }: { date: string; mealId: number }) {
       {stations.map((station) => (
         <section key={station.id}>
           <h2 className="text-lg font-semibold">{station.name}</h2>
-          <ul className="mt-1 list-disc space-y-1 pl-5">
-            {station.dishes.map((dish) => <li key={dish.id}>{dish.name}</li>)}
+          <ul className="mt-1 divide-y">
+            {station.dishes.map((dish) => (
+              <li key={dish.id} className="flex items-center justify-between gap-3 py-1">
+                <span>{dish.name}</span>
+                <DishVotes
+                  offeringId={dish.id}
+                  name={dish.name}
+                  canVote={dish.canVote}
+                  initialScore={dish.score}
+                  initialVote={dish.myVote}
+                />
+              </li>
+            ))}
           </ul>
         </section>
       ))}

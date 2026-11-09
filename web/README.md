@@ -6,27 +6,20 @@ Run commands in `web/`. Install the locked dependencies with `npm ci` and start 
 
 The existing App Router scaffold uses Supabase email/password and cookie sessions. The proxy checks the current Auth user with `getUser()` and forwards refreshed cookies. All app URLs require a confirmed, non-anonymous account whose current email ends in exactly `@wm.edu`. The public exceptions are login, signup, signup success, forgotten password, the email callback and the auth error page. The root redirects to the shell at `/protected`. The shell and the password update page also check the account inside a request-time Suspense boundary.
 
-The hosted Before User Created hook is `public.enforce_wm_signup(jsonb)`. It normalizes the submitted email and rejects missing or ineligible addresses. The browser checks the same domain for immediate signup feedback. Keep email confirmation enabled.
+The Before User Created hook is `public.enforce_wm_signup(jsonb)`. It normalizes the submitted email and rejects missing or ineligible addresses. The browser checks the same domain for immediate signup feedback. Local Supabase enables the hook and email confirmation in `supabase/config.toml`.
 
 ## Supabase setup
 
 1. In **Authentication → Hooks**, keep **Before User Created** attached to `public.enforce_wm_signup`. The Auth service role `supabase_auth_admin` needs schema usage and function execution. Keep execution revoked from `PUBLIC`, `anon`, and `authenticated`.
 2. In email provider settings, enable email/password, signups, and **Confirm email**. Keep unused sign-in providers and anonymous sign-ins off.
 3. In **URL Configuration**, set the Site URL to the app origin. Allow the exact callback `http://localhost:3000/auth/confirm` for development and `https://<your-production-host>/auth/confirm` at deployment. Use consistent hosts and ports throughout a test.
-4. In the **Confirm signup** email template use the first link below. In **Reset password** use the second. Both forms pass the full allowlisted callback URL as `RedirectTo`. The handler verifies the token hash on the server, writes the session cookie and chooses the destination from the verified operation.
-
-   ```html
-   <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=email">Confirm your Foodback account</a>
-   ```
-
-   ```html
-   <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=recovery">Reset your Foodback password</a>
-   ```
-
+4. For hosted **Confirm signup** and **Reset password** emails, use the [confirmation template](../supabase/templates/confirmation.html) and [recovery template](../supabase/templates/recovery.html). The local CLI loads these files directly. Both forms pass the callback URL as `RedirectTo`. The handler verifies the token hash on the server and writes the session cookie.
 5. Configure **custom SMTP** for student signups and recovery. With the Supabase default sender, use an existing project-team member's own W&M inbox for a hosted smoke test. [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp) · [Email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
-6. Review and apply `../supabase/migrations/20261109000100_verified_wm_menu_reads.sql` as the database administrator. It assumes the four existing menu tables and their permissive authenticated read policies. It adds a restrictive check against the current row in `auth.users`, narrows table grants to authenticated reads, and retains service-role upserts. Keep `foodback_private` outside Data API exposed schemas. On a new database, provision the menu schema, the permissive read policies, and the signup hook before this migration.
+6. A fresh database needs the four menu tables and their original permissive read policies before the [menu RLS migration](../supabase/migrations/20261109000100_verified_wm_menu_reads.sql) can run. That migration checks the current account and preserves service-role upserts. Keep `foodback_private` outside the Data API's exposed schemas. The [signup hook migration](../supabase/migrations/20261109000200_enforce_wm_signup.sql) installs the hook and its grants.
 
 ## Local smoke test
+
+To use a running local Supabase stack with the menu schema provisioned, run `npx supabase@3 migration up` from the repo root and restart the stack to reload the Auth configuration. Point `web/.env.local` at the local API URL and publishable key reported by `npx supabase@3 status`, then restart Next.js. Open signup and recovery messages in [Mailpit](http://127.0.0.1:54324).
 
 1. Open `http://localhost:3000/`, `/protected`, and `/auth/update-password` in a signed-out browser. Each should redirect to `/auth/login`.
 2. At `/auth/sign-up`, try `student@dept.wm.edu` and `student@wm.edu.example`. Each should display the W&M validation message. With a fresh W&M address you control, sign up and check that login and direct shell access are denied before opening the confirmation email.

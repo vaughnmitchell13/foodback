@@ -4,7 +4,7 @@ Run commands in `web/`. Install the locked dependencies with `npm ci` and start 
 
 ## Access
 
-The existing App Router scaffold uses Supabase email/password and cookie sessions. The proxy checks the current Auth user with `getUser()` and forwards refreshed cookies. All app URLs require a confirmed, non-anonymous account whose current email ends in exactly `@wm.edu`. The public exceptions are login, signup, signup success, forgotten password, the email callback and the auth error page. The root redirects to the shell at `/protected`. The shell and the password update page also check the account inside a request-time Suspense boundary.
+The app uses Supabase email/password and cookie sessions. The proxy checks the current Auth user with `getUser()` and forwards refreshed cookies. All app URLs require a confirmed, non-anonymous account whose current email ends in exactly `@wm.edu`. The public exceptions are login, signup, signup success, forgotten password, the email callback and the auth error page. The root redirects to the Commons menu at `/protected`. The menu and the password update page also check the account inside a request-time Suspense boundary.
 
 The Before User Created hook is `public.enforce_wm_signup(jsonb)`. It normalizes the submitted email and rejects missing or ineligible addresses. The browser checks the same domain for immediate signup feedback. Local Supabase enables the hook and email confirmation in `supabase/config.toml`.
 
@@ -22,8 +22,8 @@ The Before User Created hook is `public.enforce_wm_signup(jsonb)`. It normalizes
 To use a running local Supabase stack with the menu schema provisioned, run `npx supabase@3 migration up` from the repo root and restart the stack to reload the Auth configuration. Point `web/.env.local` at the local API URL and publishable key reported by `npx supabase@3 status`, then restart Next.js. Open signup and recovery messages in [Mailpit](http://127.0.0.1:54324).
 
 1. Open `http://localhost:3000/`, `/protected`, and `/auth/update-password` in a signed-out browser. Each should redirect to `/auth/login`.
-2. At `/auth/sign-up`, try `student@dept.wm.edu` and `student@wm.edu.example`. Each should display the W&M validation message. With a fresh W&M address you control, sign up and check that login and direct shell access are denied before opening the confirmation email.
-3. Open the confirmation link. Expect the Foodback shell at `/protected`. Refresh, log out, revisit `/protected`, and sign back in with the password. Confirm that only the verified session reaches the shell.
+2. At `/auth/sign-up`, try `student@dept.wm.edu` and `student@wm.edu.example`. Each should display the W&M validation message. With a fresh W&M address you control, sign up and check that login and direct menu access are denied before opening the confirmation email.
+3. Open the confirmation link. Expect the Commons menu at `/protected`. If November 4, 2026 lunch has been imported, select that date and Lunch, then choose **Show menu**. Look for Plant-Based Chicken Nuggets under Root. Refresh, log out, revisit `/protected`, and sign back in with the password. Confirm that only the verified session reaches the menu.
 4. Log out, request a reset from `/auth/forgot-password`, and open the recovery email. Set a new password, log out and log back in with it. A consumed or expired link should reach the auth error page.
 5. After applying the migration, query each menu table with the publishable key and a verified W&M user's session. It should return existing rows. An existing non-W&M or unconfirmed account with a valid test session should see zero rows. An anonymous caller should receive a permission error. Use the Data API or a role-scoped SQL test for this check.
 

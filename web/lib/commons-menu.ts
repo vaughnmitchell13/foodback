@@ -1,28 +1,15 @@
 import { createClient } from "@/lib/supabase/server";
-
-export const meals = [
-  { value: "breakfast", label: "Breakfast", id: 10 },
-  { value: "brunch", label: "Brunch", id: 13 },
-  { value: "lunch", label: "Lunch", id: 25 },
-  { value: "dinner", label: "Dinner", id: 16 },
-  { value: "all-day", label: "All day", id: 4 },
-] as const;
-
-type Station = {
-  id: number;
-  name: string;
-  dishes: { id: string; name: string; canVote: boolean; score: number; myVote: number | null }[];
-};
+import type { MenuStation } from "@/lib/menu-rankings";
 
 export async function getCommonsMenu(date: string, mealId: number) {
   const supabase = await createClient();
-  const stations = new Map<number, Station>();
+  const stations = new Map<number, MenuStation>();
   const pageSize = 500;
 
   for (let offset = 0; ; offset += pageSize) {
     const { data, error } = await supabase
       .from("menu_offerings")
-      .select("offering_id, station_id, station_name, can_vote, vote_score, offering_votes(value), ...recipes(name)")
+      .select("offering_id, station_id, station_name, can_vote, vote_score, vote_count, offering_votes(value), ...recipes(name)")
       .eq("location_key", "commons-dining-hall")
       .eq("date", date)
       .eq("meal_period_id", mealId)
@@ -42,6 +29,7 @@ export async function getCommonsMenu(date: string, mealId: number) {
         name: row.name,
         canVote: row.can_vote,
         score: row.vote_score,
+        voteCount: row.vote_count,
         myVote: row.offering_votes[0]?.value ?? null,
       });
     }

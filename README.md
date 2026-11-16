@@ -25,7 +25,7 @@ For a local check, run `uv run --locked python import_day.py --date 2026-11-10 -
 
 Verified users can browse published menus in advance. Each offering has a computed `can_vote` flag. For its service date in Williamsburg, breakfast unlocks at 7 a.m., lunch at 10 a.m., and dinner at 3:30 p.m. Votes remain eligible after the meal. Brunch is listed for weekends only, and both brunch and all-day stay locked because Commons publishes no start time for them. These rules use the regular [Commons hours](https://williamandmary.mydininghub.com/en/location/commons-dining-hall).
 
-Each dish shows its net score and the signed-in student's current vote. Once service starts, a verified student can upvote or downvote it. Changing direction replaces the previous vote. The database checks eligibility on each write and shares only the total and the student's own vote.
+Each dish shows its net score, vote count, and the signed-in student's current vote. Once service starts, a verified student can upvote or downvote it. Changing direction replaces the previous vote; clicking the selected direction again removes it. The database checks eligibility when setting or changing votes and allows verified students to withdraw their own votes. It shares only aggregates and the student's own vote. Popular Today and Most liked include only positive scores; Least liked includes only negative scores. Zero-score items appear in neither ranking.
 
 ## Concerns
 - Content moderation is important here, we should be cautious about users commenting anything about food items. Prioritize reactions will be limited to upvotes, downvotes, and tags (thumbs up emoji, thumbs down emoji, fire emoji, vomit emoji, etc.); comments still available.

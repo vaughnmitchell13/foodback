@@ -8,6 +8,13 @@ The app uses Supabase email/password and cookie sessions. The proxy checks the c
 
 The Before User Created hook is `public.enforce_wm_signup(jsonb)`. It normalizes the submitted email and rejects missing or ineligible addresses. The browser checks the same domain for immediate signup feedback. Local Supabase enables the hook and email confirmation in `supabase/config.toml`.
 
+## Menu and dashboard
+
+The protected navigation contains Today's Menu (`/protected`), Dashboard (`/protected/dashboard`), Favorites, and Build-A-Plate. Favorites and Build-A-Plate are placeholders. Menu and Dashboard share date/meal filters and preserve an explicit selection when navigating between them.
+
+Popular Today shows up to three offerings with positive net scores above the menu for the selected date and meal. Dashboard shows up to five most-liked offerings with positive scores and five least-liked offerings with negative scores. The two lists never overlap. Unrated and zero-net-score offerings are excluded from both lists; tied items with actual votes still contribute to the dashboard's total votes and rated-item count. Empty categories explain that no positively/negatively rated items exist yet. Equal scores use vote count, name, then offering ID as tie-breakers. Station names distinguish repeated dishes. No example ratings or fallback menu data are used.
+
+
 ## Supabase setup
 
 1. In **Authentication → Hooks**, keep **Before User Created** attached to `public.enforce_wm_signup`. The Auth service role `supabase_auth_admin` needs schema usage and function execution. Keep execution revoked from `PUBLIC`, `anon`, and `authenticated`.
@@ -27,4 +34,4 @@ To use a running local Supabase stack with the menu schema provisioned, run `npx
 4. Log out, request a reset from `/auth/forgot-password`, and open the recovery email. Set a new password, log out and log back in with it. A consumed or expired link should reach the auth error page.
 5. After applying the migration, query each menu table with the publishable key and a verified W&M user's session. It should return existing rows. An existing non-W&M or unconfirmed account with a valid test session should see zero rows. An anonymous caller should receive a permission error. Use the Data API or a role-scoped SQL test for this check.
 
-For release validation, run `npm run lint`, `npm run build`, and `npx --no-install tsc --noEmit`. The Commons ETL lives under `../python/` and uses Python 3.13 and its own uv lockfile.
+For release validation, run `npm test` (Node 22.6+), `npm run lint`, `npm run build`, and `npx --no-install tsc --noEmit`. The ranking tests use isolated in-memory inputs and never seed or write to Supabase. For an authenticated smoke test, select a real imported date/meal and check that unrated dishes are absent from rankings, a first vote increases the count by one, changing direction changes the score without increasing the count, and clicking the selected vote clears it and decreases the count by one. Positive scores must only appear in Popular Today/Most liked; negative scores only in Least liked; tied scores in neither. Confirm the Menu/Dashboard filters and the two placeholder links work. The Commons ETL lives under `../python/` and uses Python 3.13 and its own uv lockfile.

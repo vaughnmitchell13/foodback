@@ -7,7 +7,7 @@ const pages = [
   { href: "/protected", label: "Today's Menu", keepFilters: true },
   { href: "/protected/dashboard", label: "Dashboard", keepFilters: true },
   { href: "/protected/favorites", label: "Favorites", keepFilters: false },
-  { href: "/protected/build-a-plate", label: "Build-A-Plate", keepFilters: false },
+  { href: "/protected/build-a-plate", label: "Build-A-Plate", keepFilters: true },
 ];
 
 export function AppNavigation() {

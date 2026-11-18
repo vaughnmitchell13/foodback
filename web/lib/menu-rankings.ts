@@ -1,8 +1,6 @@
-export type MenuServing = {
-  sku: string;
-  servingSize: string | null;
-  calories: number | null;
-};
+import type { PlateServing } from "@/lib/plate";
+
+export type MenuServing = PlateServing;
 
 export type MenuDish = {
   id: string;

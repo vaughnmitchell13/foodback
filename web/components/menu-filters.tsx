@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { meals } from "@/lib/menu-filters";
 
 type MenuFilterProps = {
-  action: "/protected" | "/protected/dashboard";
+  action: "/protected" | "/protected/dashboard" | "/protected/build-a-plate";
   date: string | null;
   meal?: string;
 };
@@ -39,7 +39,7 @@ export function MenuFilters({ action, date, meal }: MenuFilterProps) {
           ))}
         </select>
       </div>
-      <Button type="submit" variant="outline">Show {action === "/protected" ? "menu" : "rankings"}</Button>
+      <Button type="submit" variant="outline">Show {action === "/protected/dashboard" ? "rankings" : "menu"}</Button>
     </form>
   );
 }

@@ -9,7 +9,7 @@ export async function getCommonsMenu(date: string, mealId: number) {
   for (let offset = 0; ; offset += pageSize) {
     const { data, error } = await supabase
       .from("menu_offerings")
-      .select("offering_id, station_id, station_name, can_vote, vote_score, vote_count, offering_votes(value), offering_servings(...servings(sku, serving_size, calories)), ...recipes(name)")
+      .select("offering_id, station_id, station_name, can_vote, vote_score, vote_count, offering_votes(value), offering_servings(...servings(sku, serving_size, calories, protein_g, carbs_g, fat_g, sodium_mg)), ...recipes(name)")
       .eq("location_key", "commons-dining-hall")
       .eq("date", date)
       .eq("meal_period_id", mealId)
@@ -35,6 +35,10 @@ export async function getCommonsMenu(date: string, mealId: number) {
           sku: serving.sku,
           servingSize: serving.serving_size,
           calories: serving.calories,
+          proteinG: serving.protein_g,
+          carbsG: serving.carbs_g,
+          fatG: serving.fat_g,
+          sodiumMg: serving.sodium_mg,
         })),
       });
     }

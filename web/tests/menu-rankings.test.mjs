@@ -4,7 +4,7 @@ import { getVoteSummary, rankDishes } from "../lib/menu-rankings.ts";
 import { resolveMenuFilters } from "../lib/menu-filters.ts";
 
 function dish(id, score, voteCount) {
-  return { id, name: id, score, voteCount, canVote: true, myVote: null };
+  return { id, name: id, score, voteCount, canVote: true, myVote: null, servings: [] };
 }
 
 test("positive and negative rankings are disjoint and exclude neutral or unrated offerings", () => {

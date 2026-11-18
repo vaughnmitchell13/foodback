@@ -1,3 +1,9 @@
+export type MenuServing = {
+  sku: string;
+  servingSize: string | null;
+  calories: number | null;
+};
+
 export type MenuDish = {
   id: string;
   name: string;
@@ -5,6 +11,7 @@ export type MenuDish = {
   score: number;
   voteCount: number;
   myVote: number | null;
+  servings: MenuServing[];
 };
 
 export type MenuStation = {

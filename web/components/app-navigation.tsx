@@ -29,7 +29,7 @@ export function AppNavigation() {
           key={page.href}
           href={page.keepFilters && query ? `${page.href}?${query}` : page.href}
           prefetch={false}
-          aria-current={pathname === page.href ? "page" : undefined}
+          aria-current={pathname === page.href || (page.href === "/protected" && pathname.startsWith("/protected/dishes/")) ? "page" : undefined}
           className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted aria-[current=page]:bg-foreground aria-[current=page]:text-background"
         >
           {page.label}

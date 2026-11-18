@@ -12,6 +12,10 @@ The Before User Created hook is `public.enforce_wm_signup(jsonb)`. It normalizes
 
 The protected navigation contains Today's Menu (`/protected`), Dashboard (`/protected/dashboard`), Favorites, and Build-A-Plate. Favorites and Build-A-Plate are placeholders. Menu and Dashboard share date/meal filters and preserve an explicit selection when navigating between them.
 
+Menu stations start collapsed and open independently. Dish names, Popular Today chips, and Dashboard items link to `/protected/dishes/[offeringId]`. The separate Calories disclosure keeps a quick per-serving preview below each menu item. Votes, links, and disclosures are separate controls. Native disclosures support keyboard controls and keep their open state during vote refreshes.
+
+Each dish page loads the exact Commons offering and its linked serving options, with a serving-size selector for calories, protein, carbohydrates, total fat, sodium, ingredients, and allergen information. Missing values are marked unavailable/not provided; zero remains zero. The source's incomplete-allergen flag is displayed without implying that an empty statement means allergen-free. Serving choice persists through vote refreshes. Back to menu uses the offering's actual date/meal and opens its station and inline calories. Missing offerings have a not-found page; failed queries have a separate error message. No migration is required for these details.
+
 Popular Today shows up to three offerings with positive net scores above the menu for the selected date and meal. Dashboard shows up to five most-liked offerings with positive scores and five least-liked offerings with negative scores. The two lists never overlap. Unrated and zero-net-score offerings are excluded from both lists; tied items with actual votes still contribute to the dashboard's total votes and rated-item count. Empty categories explain that no positively/negatively rated items exist yet. Equal scores use vote count, name, then offering ID as tie-breakers. Station names distinguish repeated dishes. No example ratings or fallback menu data are used.
 
 

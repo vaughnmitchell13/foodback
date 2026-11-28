@@ -3,6 +3,8 @@ import json
 from datetime import date
 from pathlib import Path
 
+from menu_response import extract_menu_rows
+
 BASE_DIR = Path(__file__).resolve().parent
 RAW_DIR = BASE_DIR/"data"/"raw"
 PROCESSED_DIR = BASE_DIR/"data"/"processed"
@@ -285,10 +287,7 @@ def transform_menu(menu_date: str, meal_name: str):
     ):
         raise ValueError("Request metadata does not match the selected menu.")
 
-    data = payload["data"]["getLocationRecipes"]
-
-    products = data["products"]["items"]
-    date_sku_map = data["locationRecipesMap"]["dateSkuMap"]
+    products, date_sku_map = extract_menu_rows(payload)
 
     if (date_sku_map or products) and {day["date"] for day in date_sku_map} != {menu_date}:
         raise ValueError("Response date does not match requested date.")

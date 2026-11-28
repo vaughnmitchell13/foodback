@@ -2,7 +2,12 @@ import argparse
 import json
 from datetime import date, datetime, timezone
 from pathlib import Path
+
 import httpx
+
+from menu_response import extract_menu_rows
+
+RAW_DIR = Path(__file__).resolve().parent / "data" / "raw"
 
 ENDPOINT = (
     "https://api.elevate-dxp.com/api/mesh/"
@@ -177,7 +182,7 @@ def fetch_menu(menu_date: str, meal_period: int) -> dict:
         response = client.get(ENDPOINT,params=params)
 
     # Check HTTP errors
-    if response.is_error:
+    if not response.is_success:
         raise RuntimeError(f"HTTP Error: {response.status_code}")
     
     # Parse JSON
@@ -186,34 +191,17 @@ def fetch_menu(menu_date: str, meal_period: int) -> dict:
     except ValueError as e:
         raise RuntimeError("API response was not valid JSON.") from e
 
-    # GraphQL errors can occur even with HTTP 200
-    if payload.get("errors"):
-        raise RuntimeError(f"GraphQL errors: {payload['errors']}")
-
-    # Validate expected response structure
-    result = payload.get("data", {}).get("getLocationRecipes")
-
-    if not isinstance(result, dict):
-        raise RuntimeError("Missing getLocationRecipes in response.")
-
-    if not isinstance(result.get("products", {}).get("items"), list):
-        raise RuntimeError("Missing products.items in response.")
-
-    if not isinstance(result.get("locationRecipesMap", {}).get("dateSkuMap"), list):
-        raise RuntimeError("Missing locationRecipesMap.dateSkuMap.")
-
+    extract_menu_rows(payload)
     return payload
 
 def save_menu(payload: dict, menu_date: str, meal_name: str) -> Path:
     """Save the raw GraphQL response and request metadata."""
 
-    output_dir = (Path(__file__).resolve().parent/ "data"/ "raw")
-
-    output_dir.mkdir(parents=True,exist_ok=True,)
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
 
     filename = (f"{LOCATION_KEY}_{menu_date}_{meal_name}.json")
 
-    output_path = output_dir / filename
+    output_path = RAW_DIR / filename
 
     output_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
@@ -274,15 +262,14 @@ def fetch_and_save_menu(menu_date: str, meal_name: str) -> None:
         meal_period=meal_period,
     )
 
-    result = payload["data"]["getLocationRecipes"]
-    date_maps = result["locationRecipesMap"]["dateSkuMap"]
+    products, date_maps = extract_menu_rows(payload)
 
     # Validate requested date
     dates_returned = {
         day["date"] for day in date_maps
     }
 
-    if (date_maps or result["products"]["items"]) and dates_returned != {menu_date}:
+    if (date_maps or products) and dates_returned != {menu_date}:
         raise RuntimeError(
             f"Unexpected menu dates: {dates_returned}"
         )
@@ -294,10 +281,6 @@ def fetch_and_save_menu(menu_date: str, meal_name: str) -> None:
         for station in day["stations"]
     }
 
-    product_count = len(
-        result["products"]["items"]
-    )
-
     output_path = save_menu(
         payload=payload,
         menu_date=menu_date,
@@ -307,7 +290,7 @@ def fetch_and_save_menu(menu_date: str, meal_name: str) -> None:
     print("HTTP Status: 200")
     print("Date:", menu_date)
     print("Meal:", meal_name.title())
-    print("Products:", product_count)
+    print("Products:", len(products))
     print("Stations:", len(station_ids))
     print("Saved:", output_path)
 

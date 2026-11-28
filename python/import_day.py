@@ -13,7 +13,7 @@ def import_day(menu_date: str, *, dry_run: bool = False) -> None:
         try:
             fetch_and_save_menu(menu_date, meal)
             if transform_menu(menu_date, meal) == 0:
-                print(f"{menu_date} {meal}: no offerings published.")
+                print(f"{menu_date} {meal}: no menu published.")
                 continue
             load_menu(menu_date, meal, dry_run=dry_run)
         except Exception as error:

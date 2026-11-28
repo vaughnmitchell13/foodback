@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import styles from "./app-shell.module.css";
 
 const pages = [
-  { href: "/protected", label: "Today's Menu", keepFilters: true },
+  { href: "/protected", label: "Menu", keepFilters: true },
   { href: "/protected/dashboard", label: "Dashboard", keepFilters: true },
   { href: "/protected/favorites", label: "Favorites", keepFilters: false },
-  { href: "/protected/build-a-plate", label: "Build-A-Plate", keepFilters: true },
+  { href: "/protected/build-a-plate", label: "Build-a-Plate", keepFilters: true },
 ];
 
 export function AppNavigation() {
@@ -23,14 +24,13 @@ export function AppNavigation() {
   const query = filters.toString();
 
   return (
-    <nav aria-label="Foodback" className="flex flex-wrap gap-2">
+    <nav aria-label="Foodback" className={styles.navigation}>
       {pages.map((page) => (
         <Link
           key={page.href}
           href={page.keepFilters && query ? `${page.href}?${query}` : page.href}
           prefetch={false}
           aria-current={pathname === page.href || (page.href === "/protected" && pathname.startsWith("/protected/dishes/")) ? "page" : undefined}
-          className="rounded-md px-3 py-2 text-sm font-medium hover:bg-muted aria-[current=page]:bg-foreground aria-[current=page]:text-background"
         >
           {page.label}
         </Link>

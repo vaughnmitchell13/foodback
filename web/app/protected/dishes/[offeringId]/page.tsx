@@ -23,7 +23,7 @@ async function Dish({ params }: DishPageProps) {
   if (result.status === "error") {
     return (
       <div className="space-y-3">
-        <h1 className="text-2xl font-semibold">Dish details</h1>
+        <h1 className="text-2xl">Dish details</h1>
         <p role="alert">Couldn’t load this dish. Please try again.</p>
         <Link href="/protected" className="inline-block text-sm underline underline-offset-4">Back to menu</Link>
       </div>
@@ -42,7 +42,7 @@ async function Dish({ params }: DishPageProps) {
       <header className="space-y-3">
         <p className="text-sm text-muted-foreground">Commons · {dish.stationName} · {dish.date}{meal ? ` · ${meal.label}` : ""}</p>
         <div className="flex items-start justify-between gap-4">
-          <h1 className="min-w-0 break-words text-2xl font-semibold">{dish.name}</h1>
+          <h1 className="min-w-0 break-words text-2xl">{dish.name}</h1>
           <DishVotes
             offeringId={dish.id}
             name={dish.name}

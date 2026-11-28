@@ -39,10 +39,10 @@ export function DishVotes({ offeringId, name, canVote, initialScore: score, init
     }
   }
 
-  const buttonClass = "inline-flex size-9 items-center justify-center rounded border hover:bg-muted aria-pressed:bg-foreground aria-pressed:text-background disabled:opacity-40";
+  const buttonClass = "inline-flex size-8 items-center justify-center rounded-full text-foreground hover:bg-accent aria-pressed:bg-[var(--tray-gold)] aria-pressed:text-[#133e2b] disabled:opacity-40 [@media(pointer:coarse)]:size-11";
   return (
     <div className="shrink-0 text-right">
-      <div role="group" aria-label={`Votes for ${name}`} className="flex items-center gap-1">
+      <div role="group" aria-label={`Votes for ${name}`} className="inline-flex items-center rounded-full border bg-background p-0.5">
         <button
           type="button"
           aria-label={`Upvote ${name}`}
@@ -54,7 +54,7 @@ export function DishVotes({ offeringId, name, canVote, initialScore: score, init
         >
           <ThumbsUp size={16} aria-hidden="true" />
         </button>
-        <span aria-live="polite" className="min-w-7 text-center text-sm tabular-nums">
+        <span aria-live="polite" className="min-w-5 text-center text-xs font-bold tabular-nums">
           <span className="sr-only">Score: </span>{score}
         </span>
         <button

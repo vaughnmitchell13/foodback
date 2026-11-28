@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="474" height="108" viewBox="-4 -19 474 108" fill="#fff9e9">
+  <title>Foodback</title>
+  <metadata>Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans) WorkSans-Italic[wght].ttf: Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</metadata>
+  <defs>
+    <path id="o" d="M29.9 25Q37.8 25 43.75 28.05Q49.7 31.1 53.05 36.95Q56.4 42.8 56.4 51Q56.4 59.2 53.05 65.05Q49.7 70.9 43.75 73.95Q37.8 77 29.9 77Q22.2 77 16.2 73.95Q10.2 70.9 6.85 65.05Q3.5 59.2 3.5 51Q3.5 42.8 6.85 36.95Q10.2 31.1 16.2 28.05Q22.2 25 29.9 25ZM29.9 37.1Q27 37.1 24.9 38.5Q22.8 39.9 21.7 43Q20.6 46.1 20.6 51Q20.6 55.9 21.7 58.95Q22.8 62 24.9 63.45Q27 64.9 29.9 64.9Q32.9 64.9 35 63.45Q37.1 62 38.2 58.95Q39.3 55.9 39.3 51Q39.3 46.1 38.2 43Q37.1 39.9 35 38.5Q32.9 37.1 29.9 37.1Z"/>
+  </defs>
+  <path fill="#fdb714" d="M9 30V22C9 10 15-1.5 27-7.5Q32-10 32-4.8V23.4Q32 26 29.2 26H24.3V29.5H39L37.3 39H23.8L24.8 70.5Q25 77 18.1 77H15.2Q9 77 9.4 70.6L11 39H1.4L2.8 30Z"/>
+  <circle cx="17.4" cy="65.8" r="2.5" fill="#004e38"/>
+  <use href="#o" x="39"/>
+  <use href="#o" x="98"/>
+  <path transform="translate(157)" fill-rule="evenodd" d="
+        M24.5 77 C11.8 77 3.9 67.4 3.9 51.2 C3.9 34.7 12.3 25 24.9 25
+        Q35.4 25 40.2 35.6 V32.4 C40.2 26.3 33 24.7 32.8 16.5
+        L32.2 -3.9 Q32.1 -6.6 34.7 -6.6 Q37 -6.6 37.2 -4.1
+        L38.3 10.1 Q38.5 13.1 40.7 13.1 Q43 13.1 43.2 10.2
+        L44.2 -4.5 Q44.4 -7.1 46.9 -7.1 Q49.4 -7.1 49.6 -4.5
+        L50.6 10.2 Q50.8 13.1 53.1 13.1 Q55.3 13.1 55.5 10.1
+        L56.6 -4.1 Q56.8 -6.6 59.1 -6.6 Q61.7 -6.6 61.6 -3.9
+        L61 16.5 C60.7 24.3 54.2 26.2 54.2 32.4 L55.2 76 H41.4
+        L40.4 64 Q36.4 77 24.5 77 Z
+        M30.4 64.5 C36.1 64.5 39.8 59.6 39.8 50.7
+        C39.8 42.5 36.4 37.5 30.5 37.5 C24.4 37.5 21 42.4 21 51
+        C21 59.6 24.2 64.5 30.4 64.5 Z"/>
+  <path transform="translate(225)" fill-rule="evenodd" d="
+        M6.8 76 L7.9 32 C8.1 25.1 7.2 22.4 3.7 18.4
+        C-.1 14.1 -.4 9.8 .5 4.4 C1.7 -3.2 7.1 -10.4 13.4 -10.4
+        C20.6 -10.4 25.8 -1.5 25.8 6.7 C25.8 12.5 24.1 16.2 20.8 19.8
+        C17.3 23.8 17.8 26.8 18.3 31.4 L19.1 37.2
+        Q24.6 25 37.1 25 C51 25 59.3 35.2 59.3 51.2 C59.3 67.1 50.7 77 37.3 77
+        Q25 77 20.5 64.2 L19.4 76 Z
+        M32 64.5 C38.3 64.5 42.1 59.6 42.1 51 C42.1 42.3 38.3 37.5 32 37.5
+        C25.5 37.5 22.3 42.8 22.3 51.1 C22.3 59.8 25.9 64.5 32 64.5 Z"/>
+  <path transform="translate(288)" d="M34 44.3Q34 40.8 32.05 38.75Q30.1 36.7 26.8 36.7Q23.5 36.7 21.15 38.35Q18.8 40 17.9 44.2L3.5 40.8Q4.9 33.6 10.9 29.3Q16.9 25 27.8 25Q35.1 25 40.25 27.15Q45.4 29.3 48.15 33.55Q50.9 37.8 50.9 44V62.3Q50.9 66.2 54.4 66.2Q56.2 66.2 57.3 65.8L56.3 75.5Q53.3 76.9 49 76.9Q45.1 76.9 42.1 75.65Q39.1 74.4 37.4 71.85Q35.7 69.3 35.7 65.4V64.8L37.6 64.1Q37.6 68.4 35.05 71.3Q32.5 74.2 28.45 75.6Q24.4 77 20 77Q14.9 77 11.1 75.4Q7.3 73.8 5.25 70.75Q3.2 67.7 3.2 63.2Q3.2 57.8 6.45 54.25Q9.7 50.7 16.7 49.3L35.6 45.4L35.5 54.4L25.9 56.4Q22.9 57 21.45 58.15Q20 59.3 20 61.6Q20 63.8 21.6 64.9Q23.2 66 25.4 66Q27.1 66 28.65 65.5Q30.2 65 31.4 63.95Q32.6 62.9 33.3 61.3Q34 59.7 34 57.5Z"/>
+  <path transform="translate(345)" d="M29.8 25Q37.4 25 42.45 27.15Q47.5 29.3 50.35 32.85Q53.2 36.4 53.9 40.5L38.2 45.7Q37.5 41.4 35.65 39.25Q33.8 37.1 30.3 37.1Q27.1 37.1 24.95 38.55Q22.8 40 21.7 43.15Q20.6 46.3 20.6 51.2Q20.6 56.1 21.8 59.15Q23 62.2 25.2 63.55Q27.4 64.9 30.4 64.9Q32.9 64.9 34.55 63.95Q36.2 63 37.3 61.2Q38.4 59.4 38.7 56.8L54 61.7Q53.3 66.1 50.25 69.55Q47.2 73 42.2 75Q37.2 77 30.5 77Q22.3 77 16.2 73.95Q10.1 70.9 6.8 65.05Q3.5 59.2 3.5 51Q3.5 42.8 6.8 36.95Q10.1 31.1 16.05 28.05Q22 25 29.8 25Z"/>
+  <path transform="translate(401)" d="M61 26 37 51.6 33.8 52.5 19.5 68.5 19.4 51.1 42.1 26ZM23.1 4.8V76H6.1V4.8ZM39.6 41 62.1 76H43.3L28.5 51Z"/>
+</svg>

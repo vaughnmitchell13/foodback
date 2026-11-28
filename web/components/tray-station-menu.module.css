@@ -1,0 +1,94 @@
+.card {
+  min-width: 0;
+  padding: clamp(1rem, 2.2vw, 1.5rem);
+  color: var(--tray-ink);
+  background: var(--tray-card);
+  border: 1.5px solid var(--tray-ink);
+  border-radius: 1rem;
+  box-shadow: 3px 4px var(--tray-line);
+}
+
+.header { margin-bottom: .85rem; }
+.header h2 {
+  font-size: clamp(1.7rem, 3.85vw, 2.7rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  scroll-margin-block-start: 1rem;
+}
+.header p, .empty {
+  margin-top: .4rem;
+  color: var(--tray-muted);
+  font-size: .875rem;
+}
+.rowHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+  padding-bottom: .5rem;
+  border-bottom: 2px solid var(--tray-ink);
+}
+.rowHead h3 { font-size: 1rem; }
+.rowHead span { color: var(--tray-muted); font-size: .75rem; }
+.dishes { list-style: none; margin: 0; padding: 0; }
+.row { padding: .55rem 0 .35rem; border-bottom: 1px solid var(--tray-line); }
+.dishHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.dishName {
+  display: inline-block;
+  color: inherit;
+  font-size: .95rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: underline;
+  text-decoration-color: var(--tray-line);
+  text-underline-offset: .16em;
+  overflow-wrap: anywhere;
+}
+.dishName:hover { text-decoration-color: currentColor; }
+.details { scroll-margin-block-start: 2.5rem; }
+.details summary {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 1.75rem;
+  padding: .2rem 0;
+  color: var(--tray-muted);
+  font-size: .75rem;
+  line-height: 1.3;
+  cursor: pointer;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.details summary::-webkit-details-marker { display: none; }
+.details summary:hover { color: var(--tray-ink); }
+.details summary svg { flex: none; color: var(--tray-ink); }
+.details[open] summary svg { transform: rotate(180deg); }
+.activity { margin-left: auto; text-align: right; }
+.expanded {
+  display: grid;
+  gap: .75rem;
+  margin: .25rem 0 .5rem;
+  padding: .75rem;
+  border-radius: .6rem;
+  background: var(--tray-soft);
+  font-size: .8rem;
+}
+.portion { font-weight: 700; margin-bottom: .25rem; }
+.nutrients { display: flex; flex-wrap: wrap; gap: .15rem .6rem; color: var(--tray-muted); }
+.nutrients div { display: inline-flex; flex-wrap: wrap; gap: .2rem; }
+.nutrients dd { font-variant-numeric: tabular-nums; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .8rem; }
+.more, .back { margin-top: .75rem; font-size: .825rem; font-weight: 700; }
+.more { padding: .5rem .7rem; background: var(--tray-soft); border: 1px solid var(--tray-line); border-radius: .6rem; }
+.more:hover { border-color: var(--tray-ink); }
+.back { display: none; padding: .4rem 0; text-decoration: underline; text-underline-offset: 3px; }
+.card :is(a, summary, button, h2):focus-visible { outline: 2px solid var(--tray-ink); outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .card { box-shadow: 2px 3px var(--tray-line); }
+  .back { display: inline-block; }
+}
+@media (pointer: coarse) {
+  .dishName, .details summary, .actions button { min-height: 44px; }
+  .dishName { display: flex; align-items: center; }
+}

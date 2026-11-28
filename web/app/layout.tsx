@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
 
@@ -13,10 +13,18 @@ export const metadata: Metadata = {
   description: "A dining companion for William & Mary students.",
 };
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const bodyFont = localFont({
+  src: "./fonts/dm-sans-latin.woff2",
+  weight: "100 1000",
+  variable: "--font-body",
   display: "swap",
-  subsets: ["latin"],
+});
+
+const displayFont = localFont({
+  src: "./fonts/work-sans-latin-700.woff2",
+  weight: "700",
+  variable: "--font-display",
+  display: "swap",
 });
 
 export default function RootLayout({
@@ -25,8 +33,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.className} antialiased`}>
+    <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`} suppressHydrationWarning>
+      <body className="antialiased">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

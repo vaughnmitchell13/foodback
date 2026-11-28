@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="140 6 735 789" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="commons-plan-title commons-plan-description">
+  <title id="commons-plan-title">Commons Dining Hall serving counters</title>
+  <desc id="commons-plan-description">The entrance is at the bottom. The first island serves TB Smoothies and True Balance. Simmer &amp; Thyme is immediately right of Ignite on the back face of the main island. Confectionary is behind the salad and deli counters.</desc>
+  <defs>
+    <path id="tc-floor" d="M288 90H730L861 320 827 341 855 388 803 479 777 487 661 731H558V763H458V731H359L213 479 163 389 190 341 157 321Z" />
+    <clipPath id="tc-plan-clip">
+      <use href="#tc-floor" />
+    </clipPath>
+    <pattern id="tc-terrazzo" x="0" y="0" width="29" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="7" r="1.1" fill="#b5ae8b" opacity=".52" />
+      <path d="m17.5 22 1.6-.8 1.2 1.6-1.7.8z" fill="#c4bb93" opacity=".52" />
+      <circle cx="27" cy="12" r=".65" fill="#b1aa87" opacity=".55" />
+    </pattern>
+    <pattern id="tc-walk-tile" width="31" height="31" patternTransform="rotate(30)" patternUnits="userSpaceOnUse">
+      <path d="M0 31V0H31" fill="none" stroke="#cfc9ad" stroke-width=".85" opacity=".56" />
+    </pattern>
+    <pattern id="tc-seat-floor" width="7" height="7" patternTransform="rotate(32)" patternUnits="userSpaceOnUse">
+      <path d="M0 0V7" fill="none" stroke="#829274" stroke-width=".9" opacity=".25" />
+    </pattern>
+    <pattern id="tc-oak-grain" width="13" height="11" patternUnits="userSpaceOnUse">
+      <path d="M0 3H9m-3 5h7" fill="none" stroke="#a57744" stroke-width=".85" opacity=".5" />
+    </pattern>
+    <g id="tc-table-round" stroke="#52644d" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-5 -10Q0 -12 5 -10M-5 10Q0 12 5 10" fill="none" stroke-width="2.5" />
+      <circle cx="0" cy="1.5" r="7.3" fill="#758069" stroke-width=".8" />
+      <circle r="7.3" fill="#e6c591" stroke-width="1.3" />
+      <path d="m-3 -3 4-.6" fill="none" stroke="#f5dfb6" stroke-width="1.4" />
+    </g>
+    <g id="tc-pair-table" stroke-linejoin="round">
+      <rect x="-12" y="-11" width="24" height="4" rx="1.5" fill="#73886c" stroke="#4f664d" stroke-width="1" />
+      <rect x="-12" y="7" width="24" height="4" rx="1.5" fill="#73886c" stroke="#4f664d" stroke-width="1" />
+      <rect x="-14" y="-6.5" width="28" height="14.5" rx="2.5" fill="#9a936e" stroke="#777855" stroke-width="1" />
+      <rect x="-14" y="-7.8" width="28" height="13" rx="2.5" fill="#e2ba80" stroke="#8a7049" stroke-width="1.3" />
+      <path d="M-9 -4h12m-9 6h15" fill="none" stroke="#bb925d" stroke-width=".9" />
+    </g>
+    <g id="tc-bench-table" stroke-linejoin="round">
+      <rect x="-30" y="-11" width="60" height="4.5" rx="1.8" fill="#6f8769" stroke="#4d674f" stroke-width="1.1" />
+      <rect x="-30" y="7" width="60" height="4.5" rx="1.8" fill="#6f8769" stroke="#4d674f" stroke-width="1.1" />
+      <rect x="-33" y="-4" width="66" height="12" rx="2" fill="#97835d" stroke="#78734f" stroke-width="1.1" />
+      <rect x="-33" y="-6.2" width="66" height="12" rx="2" fill="#e4c08a" stroke="#846f49" stroke-width="1.4" />
+      <rect x="-32" y="-5.5" width="64" height="11" rx="2" fill="url(#tc-oak-grain)" />
+      <path d="M-11 -6v12m22-12v12" stroke="#b39261" stroke-width="1" />
+    </g>
+    <g id="tc-pan" stroke="#586951" stroke-width="1.2">
+      <rect x="-7" y="-4" width="14" height="8" rx="1.8" fill="#fcf5df" />
+      <rect x="-4.7" y="-2" width="9.4" height="4" rx=".9" fill="#bcc7a8" stroke-width=".65" />
+    </g>
+    <g id="tc-bowl" stroke="#526647" stroke-width="1.2">
+      <circle r="4.2" fill="#faf4dc" />
+      <path d="M-2.7 0a2.7 2.7 0 0 0 5.4 0" fill="#9daf7c" stroke="none" />
+    </g>
+    <g id="tc-window" stroke="#4e6856" stroke-linecap="round">
+      <path d="M0 0h29" stroke="#f9f6df" stroke-width="6" />
+      <path d="M0 -2h29M0 2h29" stroke-width="1.25" />
+      <path d="M0 -2v4m29-4v4" stroke-width="1.6" />
+    </g>
+  </defs>
+  <g id="room">
+    <use href="#tc-floor" transform="translate(0 6)" fill="#9da88b" opacity=".65" />
+    <use href="#tc-floor" fill="#f6efd9" stroke="#355f48" stroke-width="6.5" stroke-linejoin="round" />
+    <g clip-path="url(#tc-plan-clip)" pointer-events="none">
+      <use href="#tc-floor" fill="url(#tc-walk-tile)" />
+      <use href="#tc-floor" fill="url(#tc-terrazzo)" />
+      <g stroke="#8e9b79" stroke-width="1.7" stroke-linejoin="round">
+        <path d="M283 90h449l27 45-80 24-55-28H397l-59 26-82-23Z" fill="#d8dec3" />
+        <path d="M254 134l84 23 61-22-130 252 36 82-87 15-56-96 25-47-33-21Z" fill="#dce4c9" />
+        <path d="M760 134l-83 23-58-22 132 253-37 81 87 14 55-95-27-47 33-21Z" fill="#dce4c9" />
+        <path d="M714 475l69 11-88 173-68-31Z" fill="#dce4c9" />
+      </g>
+      <path d="M254 134l84 23 61-22-130 252 36 82-87 15-56-96 25-47-33-21ZM760 134l-83 23-58-22 132 253-37 81 87 14 55-95-27-47 33-21Z" fill="url(#tc-seat-floor)" />
+      <g fill="none" stroke="#65806a" stroke-width="5" stroke-linecap="round">
+        <path d="M328 102h93m178 0h97" />
+        <path d="m269 152-66 116m548-116 66 116" />
+        <path d="m176 388 37 64m630-64-39 64" />
+      </g>
+      <g>
+        <use href="#tc-pair-table" transform="translate(348 124) scale(.84)" />
+        <use href="#tc-pair-table" transform="translate(383 124) scale(.84)" />
+        <use href="#tc-pair-table" transform="translate(638 124) scale(.84)" />
+        <use href="#tc-pair-table" transform="translate(674 124) scale(.84)" />
+        <use href="#tc-table-round" transform="translate(438 109) scale(.9)" />
+        <use href="#tc-table-round" transform="translate(469 109) scale(.9)" />
+        <use href="#tc-table-round" transform="translate(499 109) scale(.9)" />
+        <use href="#tc-table-round" transform="translate(529 109) scale(.9)" />
+        <use href="#tc-table-round" transform="translate(559 109) scale(.9)" />
+        <use href="#tc-table-round" transform="translate(589 109) scale(.9)" />
+        <use href="#tc-bench-table" transform="translate(344 178) rotate(30)" />
+        <use href="#tc-bench-table" transform="translate(328 207) rotate(30)" />
+        <use href="#tc-bench-table" transform="translate(312 236) rotate(30)" />
+        <use href="#tc-bench-table" transform="translate(296 265) rotate(30)" />
+        <use href="#tc-bench-table" transform="translate(280 294) rotate(30)" />
+        <use href="#tc-bench-table" transform="translate(679 178) rotate(-30)" />
+        <use href="#tc-bench-table" transform="translate(695 207) rotate(-30)" />
+        <use href="#tc-bench-table" transform="translate(711 236) rotate(-30)" />
+        <use href="#tc-bench-table" transform="translate(727 265) rotate(-30)" />
+        <use href="#tc-bench-table" transform="translate(743 294) rotate(-30)" />
+        <use href="#tc-table-round" transform="translate(213 375)" />
+        <use href="#tc-table-round" transform="translate(240 376)" />
+        <use href="#tc-table-round" transform="translate(227 398)" />
+        <use href="#tc-table-round" transform="translate(254 399)" />
+        <use href="#tc-table-round" transform="translate(241 421)" />
+        <use href="#tc-table-round" transform="translate(269 424)" />
+        <use href="#tc-table-round" transform="translate(805 375)" />
+        <use href="#tc-table-round" transform="translate(778 376)" />
+        <use href="#tc-table-round" transform="translate(791 398)" />
+        <use href="#tc-table-round" transform="translate(764 399)" />
+        <use href="#tc-table-round" transform="translate(777 421)" />
+        <use href="#tc-table-round" transform="translate(749 424)" />
+        <use href="#tc-bench-table" transform="translate(735 537) rotate(-61)" />
+        <use href="#tc-bench-table" transform="translate(705 594) rotate(-61)" />
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m244 494 65 3 64 116m74 56-39-1-29-50m242 41 30-50" stroke="#849377" stroke-width="5" />
+        <path d="M381 616l23 41h48m109 0h51l22-41" stroke="#4f7052" stroke-width="8" />
+        <path d="M383 614l22 39h47m110 0h49l22-40" stroke="#99b183" stroke-width="3" />
+      </g>
+      <path d="M418 276h181l82 152-47 19H384l-47-19Z" fill="#879977" opacity=".55" transform="translate(0 5)" />
+      <path d="M418 276h181l82 152-47 19H384l-47-19Z" fill="#c4d0b5" stroke="#42694f" stroke-width="2.8" stroke-linejoin="round" />
+      <path d="M449 302h121l62 116H388Z" fill="#dee4cd" stroke="#869c7d" stroke-width="1.5" />
+      <path d="M462 315h97l47 87H415Z" fill="url(#tc-seat-floor)" />
+    </g>
+    <path d="M426 232h165l12 15-12 32H426l-13-27Z" fill="#9b8664" transform="translate(0 4)" />
+    <path d="m430 523 98-14 6 34 34 8 15 65-134 15Z" fill="#829375" transform="translate(0 4)" />
+    <path d="m430 523 98-14 6 34 34 8 15 65-134 15Z" fill="#dfe3ce" stroke="#73856b" stroke-width="2" />
+    <g pointer-events="none">
+      <g>
+        <use href="#tc-window" transform="translate(312 90)" />
+        <use href="#tc-window" transform="translate(357 90)" />
+        <use href="#tc-window" transform="translate(402 90)" />
+        <use href="#tc-window" transform="translate(447 90)" />
+        <use href="#tc-window" transform="translate(492 90)" />
+        <use href="#tc-window" transform="translate(537 90)" />
+        <use href="#tc-window" transform="translate(582 90)" />
+        <use href="#tc-window" transform="translate(627 90)" />
+        <use href="#tc-window" transform="translate(672 90)" />
+      </g>
+      <g stroke="#657b5e" stroke-width="1.8" stroke-linejoin="round">
+        <rect x="481" y="676" width="48" height="18" rx="3" fill="#e0c290" />
+        <rect x="487" y="679" width="13" height="8" rx="1.2" fill="#758671" />
+        <path d="M534 716h38m7 0h38" stroke="#809675" stroke-width="4" />
+        <path d="M464 756h89" stroke="#f6efd9" stroke-width="11" />
+        <path d="M467 753v10m20-10v10m21-10v10m20-10v10m21-10v10" stroke="#69876a" stroke-width="3" />
+      </g>
+      <g fill="#47664b" font-size="12" font-family="'DM Sans',Arial,sans-serif" font-weight="700" text-anchor="middle" letter-spacing="2">
+        <text x="276" y="347" transform="rotate(-59 276 347)">SEATING</text>
+        <text x="746" y="347" transform="rotate(59 746 347)">SEATING</text>
+      </g>
+    </g>
+  </g>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g id="confectionary">
+      <rect x="462" y="119" width="96" height="15" rx="3" fill="#a39273" />
+      <rect x="462" y="117" width="96" height="15" rx="3" fill="var(--counter-fill, #e6c9a0)" stroke="var(--counter-edge, #586749)" stroke-width="var(--counter-edge-width, 2)" />
+      <g fill="#f6e7c4" stroke="#aa895c" stroke-width="1">
+        <rect x="467" y="120" width="23" height="8" rx="2" />
+        <rect x="493" y="120" width="34" height="8" rx="2" />
+        <rect x="530" y="120" width="23" height="8" rx="2" />
+      </g>
+      <path d="M473 124h11m15 0h7m7 0h7m15 0h12" fill="none" stroke="#c18c56" stroke-width="3" />
+    </g>
+    <g id="greens-grains">
+      <path d="M509 146h-46q-20 1-28 20l-4 15 21 11 57 1Z" transform="translate(0 3)" fill="#82976f" />
+      <path d="M509 145h-46q-20 1-28 20l-4 15 21 11 57 1Z" fill="var(--counter-fill, #bed49f)" stroke="var(--counter-edge, #486848)" stroke-width="var(--counter-edge-width, 2)" />
+      <path d="M503 151h-36q-15 0-21 15l-3 8" fill="none" stroke="#f6f1d4" stroke-width="4" />
+      <use href="#tc-bowl" transform="translate(464 181)" />
+      <use href="#tc-bowl" transform="translate(479 182)" />
+      <use href="#tc-bowl" transform="translate(494 182)" />
+    </g>
+    <g id="savory-stack">
+      <path d="M509 146h46q20 1 28 20l4 15-21 11-57 1Z" transform="translate(0 3)" fill="#889879" />
+      <path d="M509 145h46q20 1 28 20l4 15-21 11-57 1Z" fill="var(--counter-fill, #d6dfb8)" stroke="var(--counter-edge, #486848)" stroke-width="var(--counter-edge-width, 2)" />
+      <path d="M515 151h37q14 0 21 15l3 8" fill="none" stroke="#fbf5d9" stroke-width="4" />
+      <use href="#tc-pan" transform="translate(527 182) scale(.82)" />
+      <use href="#tc-pan" transform="translate(542 182) scale(.82)" />
+      <use href="#tc-pan" transform="translate(557 181) scale(.82)" />
+    </g>
+    <g id="ignite">
+      <path d="M426 231h121v47H426l-13-27Z" fill="var(--counter-fill, #d9b18b)" stroke="var(--counter-edge, #536143)" stroke-width="var(--counter-edge-width, 2.3)" />
+      <path d="M433 237h108v7H430Z" fill="#f5d7a6" />
+      <rect x="443" y="239" width="39" height="10" rx="1.8" fill="#5d654d" stroke="#49553e" stroke-width="1.1" />
+      <path d="M449 241v6m7-6v6m7-6v6m7-6v6m7-6v6" stroke="#d6c294" stroke-width="1.4" />
+      <path d="M431 272h110" stroke="#a47e5c" stroke-width="1.4" />
+    </g>
+    <g id="simmer-thyme">
+      <path d="M547 231h44l12 15-12 32h-44Z" fill="var(--counter-fill, #dcc9a0)" stroke="var(--counter-edge, #536143)" stroke-width="var(--counter-edge-width, 2.3)" />
+      <rect x="553" y="237" width="36" height="15" rx="3" fill="#f4e5c1" stroke="#998a68" stroke-width="1.2" />
+      <g fill="#b49b72" stroke="#677052" stroke-width="1.6">
+        <circle cx="562" cy="244.5" r="5" />
+        <circle cx="580" cy="244.5" r="5" />
+      </g>
+      <path d="M553 272h32" stroke="#aa9169" stroke-width="1.4" />
+    </g>
+    <g id="foodie-fest">
+      <path d="M394 302l31 20-40 64-34-18Z" fill="#899573" transform="translate(0 4)" />
+      <path d="M394 302l31 20-40 64-34-18Z" fill="var(--counter-fill, #c7d3ae)" stroke="var(--counter-edge, #496647)" stroke-width="var(--counter-edge-width, 2.2)" />
+      <path d="m395 308 22 15-34 55" fill="none" stroke="#eef0d5" stroke-width="3" />
+      <use href="#tc-pan" transform="translate(393 325) rotate(-56)" />
+      <use href="#tc-pan" transform="translate(380 345) rotate(-56)" />
+      <use href="#tc-pan" transform="translate(368 365) rotate(-56)" />
+    </g>
+    <g id="savor-spice">
+      <path d="M350 374l35 18-17 59-36-16-7-9Z" fill="#9a876c" transform="translate(0 4)" />
+      <path d="M350 374l35 18-17 59-36-16-7-9Z" fill="var(--counter-fill, #d6c097)" stroke="var(--counter-edge, #586447)" stroke-width="var(--counter-edge-width, 2.2)" />
+      <path d="m353 381 23 13-13 46" fill="none" stroke="#f5e5bd" stroke-width="3" />
+      <use href="#tc-pan" transform="translate(346 398) rotate(-73)" />
+      <use href="#tc-pan" transform="translate(340 416) rotate(-73)" />
+    </g>
+    <g id="one-world-kitchen">
+      <path d="M624 302l-31 20 40 64 34-18Z" fill="#978969" transform="translate(0 4)" />
+      <path d="M624 302l-31 20 40 64 34-18Z" fill="var(--counter-fill, #ddc99d)" stroke="var(--counter-edge, #596548)" stroke-width="var(--counter-edge-width, 2.2)" />
+      <path d="m623 308-22 15 34 55" fill="none" stroke="#f6efc9" stroke-width="3" />
+      <use href="#tc-pan" transform="translate(625 325) rotate(56)" />
+      <use href="#tc-pan" transform="translate(638 345) rotate(56)" />
+      <use href="#tc-pan" transform="translate(650 365) rotate(56)" />
+    </g>
+    <g id="root">
+      <path d="M668 374l-35 18 17 59 36-16 7-9Z" fill="#889970" transform="translate(0 4)" />
+      <path d="M668 374l-35 18 17 59 36-16 7-9Z" fill="var(--counter-fill, #b6cfa4)" stroke="var(--counter-edge, #496748)" stroke-width="var(--counter-edge-width, 2.2)" />
+      <path d="m665 381-23 13 13 46" fill="none" stroke="#eaf1cf" stroke-width="3" />
+      <use href="#tc-bowl" transform="translate(669 396)" />
+      <use href="#tc-bowl" transform="translate(677 409)" />
+      <use href="#tc-bowl" transform="translate(680 424)" />
+    </g>
+    <g id="piazza">
+      <path d="M425 433h167l-5 31-27 15H458l-35-14Z" fill="#9d8e64" transform="translate(0 4)" />
+      <path d="M425 433h167l-5 31-27 15H458l-35-14Z" fill="var(--counter-fill, #ddc993)" stroke="var(--counter-edge, #526241)" stroke-width="var(--counter-edge-width, 2.3)" />
+      <path d="M434 439h148l-3 13" fill="none" stroke="#f7edc7" stroke-width="3" />
+      <path d="M481 448v-3a13 13 0 0 1 26 0v3z" fill="#8c7856" stroke="#5a5940" stroke-width="1.3" />
+      <path d="M486 446v-1a8 8 0 0 1 16 0v1z" fill="#4f5741" />
+      <circle cx="544" cy="452" r="6" fill="#e3b877" stroke="#806f4b" stroke-width="1.2" />
+      <circle cx="561" cy="451" r="6" fill="#e3b877" stroke="#806f4b" stroke-width="1.2" />
+      <path d="m542 450 3 2m15-3 2 3" stroke="#a47553" stroke-width="1.3" />
+    </g>
+    <g id="tb-smoothies">
+      <path d="M430 523l24-3 17 109-22 2Z" fill="var(--counter-fill, #b4ceaa)" stroke="var(--counter-edge, #4b6b50)" stroke-width="var(--counter-edge-width, 2)" />
+      <path d="m436 530 13-2 12 76-12 2Z" fill="#e2e8ce" stroke="#809578" stroke-width="1.2" />
+      <g fill="#a4c1a0" stroke="#5e785d" stroke-width="1.3">
+        <path d="m439 537 8-1-1 10-4 1Z" />
+        <path d="m445 572 8-1-1 10-4 1Z" />
+      </g>
+    </g>
+    <g id="true-balance">
+      <path d="M454 520l66-10 19 111-68 8Z" fill="var(--counter-fill, #cfddbb)" stroke="var(--counter-edge, #4b6b50)" stroke-width="var(--counter-edge-width, 2)" />
+      <path d="m462 529 50-8 5 27-49 8Z" fill="#e7ead2" stroke="#849978" stroke-width="1.2" />
+      <path d="m476 607 53-8" fill="none" stroke="#94ae8d" stroke-width="6" />
+      <use href="#tc-pan" transform="translate(482 601) rotate(-8)" />
+      <use href="#tc-pan" transform="translate(503 598) rotate(-8)" />
+      <use href="#tc-pan" transform="translate(522 595) rotate(-8)" />
+    </g>
+  </g>
+</svg>

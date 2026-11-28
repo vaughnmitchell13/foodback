@@ -27,7 +27,7 @@ export function DishNutrition({ servings }: { servings: NutritionServing[] }) {
   return (
     <div className="space-y-6">
       <section aria-labelledby="nutrition-heading" className="space-y-4 rounded-lg border p-4 sm:p-6">
-        <h2 id="nutrition-heading" className="text-xl font-semibold">Nutrition</h2>
+        <h2 id="nutrition-heading" className="text-xl">Nutrition</h2>
         <div className="grid gap-2">
           <label htmlFor="serving-size" className="text-sm font-medium">Serving size</label>
           <select
@@ -62,11 +62,11 @@ export function DishNutrition({ servings }: { servings: NutritionServing[] }) {
         </div>
       </section>
       <section aria-labelledby="ingredients-heading" className="space-y-2">
-        <h2 id="ingredients-heading" className="text-lg font-semibold">Ingredients</h2>
+        <h2 id="ingredients-heading" className="text-lg">Ingredients</h2>
         <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{serving.ingredients?.trim() || "Ingredients not provided."}</p>
       </section>
       <section aria-labelledby="allergens-heading" className="space-y-2">
-        <h2 id="allergens-heading" className="text-lg font-semibold">Allergens</h2>
+        <h2 id="allergens-heading" className="text-lg">Allergens</h2>
         <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{hasAllergenText ? allergens : "Allergen information not provided."}</p>
         {serving.allergenInformationIncomplete && (
           <p className="rounded-md border p-3 text-sm">The source marks this allergen information as incomplete.</p>

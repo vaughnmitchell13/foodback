@@ -1,7 +1,38 @@
 import { createClient } from "@/lib/supabase/server";
 import type { MenuStation } from "@/lib/menu-rankings";
+import {
+  campusClock, choosePublishedMeal, getLocationMeals, resolveMenuFilters,
+  type LocationKey, type MenuFilters, type Meal,
+} from "@/lib/menu-filters";
 
-export async function getCommonsMenu(date: string, mealId: number) {
+type DiningSelection = {
+  location: LocationKey;
+  date: string | null;
+  meal: Meal | undefined;
+  status: "invalid" | "empty" | "error" | "ready";
+};
+
+export async function resolveDiningFilters(filters: MenuFilters): Promise<DiningSelection> {
+  const { location, date, meal, valid } = resolveMenuFilters(filters);
+  const selection = { location, date, meal };
+  if (!valid) return { ...selection, status: "invalid" };
+  if (date && meal) return { ...selection, status: "ready" };
+
+  const now = campusClock(new Date());
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("published_menu_periods", {
+    hall: location, selected_date: date, campus_date: now.date,
+    period_ids: meal ? [meal.id] : getLocationMeals(location).map(period => period.id),
+  }).returns<{ service_date: string; period_id: number }[]>();
+  if (error || !Array.isArray(data)) return { ...selection, status: "error" };
+  if (!data.length) return { ...selection, status: "empty" };
+
+  const serviceDate = data[0].service_date;
+  const selectedMeal = meal ?? choosePublishedMeal(location, serviceDate, data.map(row => row.period_id), now);
+  return { location, date: serviceDate, meal: selectedMeal, status: selectedMeal ? "ready" : "empty" };
+}
+
+export async function getDiningMenu(location: LocationKey, date: string, mealId: number) {
   const supabase = await createClient();
   const stations = new Map<number, MenuStation>();
   const pageSize = 500;
@@ -10,7 +41,7 @@ export async function getCommonsMenu(date: string, mealId: number) {
     const { data, error } = await supabase
       .from("menu_offerings")
       .select("offering_id, station_id, station_name, can_vote, vote_score, vote_count, offering_votes(value), offering_servings(...servings(sku, serving_size, calories, protein_g, carbs_g, fat_g, sodium_mg)), ...recipes(name)")
-      .eq("location_key", "commons-dining-hall")
+      .eq("location_key", location)
       .eq("date", date)
       .eq("meal_period_id", mealId)
       .order("offering_id")

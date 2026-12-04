@@ -5,6 +5,7 @@ from pathlib import Path
 
 import httpx
 
+from dining_locations import COMMONS, LOCATION_MEALS, MEAL_PERIODS
 from menu_response import extract_menu_rows
 
 RAW_DIR = Path(__file__).resolve().parent / "data" / "raw"
@@ -15,15 +16,6 @@ ENDPOINT = (
 )
 
 CAMPUS_KEY = "campus"
-LOCATION_KEY = "commons-dining-hall"
-
-MEAL_PERIODS = {
-    "breakfast": 10,
-    "brunch": 13,
-    "lunch": 25,
-    "dinner": 16,
-    "all-day": 4,
-}
 
 HEADERS = {
     "Accept": "application/graphql-response+json,application/json;q=0.9",
@@ -152,7 +144,7 @@ query getLocationRecipes(
 }
 """
 
-def fetch_menu(menu_date: str, meal_period: int) -> dict:
+def fetch_menu(menu_date: str, meal_period: int, *, location: str = COMMONS) -> dict:
     """
     Retrieve menu data for one location, date, and meal period.
     Returns the complete GraphQL JSON response.
@@ -160,7 +152,7 @@ def fetch_menu(menu_date: str, meal_period: int) -> dict:
 
     variables = {
         "campusUrlKey": CAMPUS_KEY,
-        "locationUrlKey": LOCATION_KEY,
+        "locationUrlKey": location,
         "date": menu_date,
         "mealPeriod": meal_period,
         "viewType": "DAILY",
@@ -194,12 +186,12 @@ def fetch_menu(menu_date: str, meal_period: int) -> dict:
     extract_menu_rows(payload)
     return payload
 
-def save_menu(payload: dict, menu_date: str, meal_name: str) -> Path:
+def save_menu(payload: dict, menu_date: str, meal_name: str, *, location: str = COMMONS) -> Path:
     """Save the raw GraphQL response and request metadata."""
 
     RAW_DIR.mkdir(parents=True, exist_ok=True)
 
-    filename = (f"{LOCATION_KEY}_{menu_date}_{meal_name}.json")
+    filename = f"{location}_{menu_date}_{meal_name}.json"
 
     output_path = RAW_DIR / filename
 
@@ -210,7 +202,7 @@ def save_menu(payload: dict, menu_date: str, meal_name: str) -> Path:
     metadata = {
         "operationName": "getLocationRecipes",
         "campusUrlKey": CAMPUS_KEY,
-        "locationUrlKey": LOCATION_KEY,
+        "locationUrlKey": location,
         "date": menu_date,
         "mealPeriod": MEAL_PERIODS[meal_name],
         "mealName": meal_name,
@@ -229,6 +221,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Fetch W&M Dining menu data."
     )
+    parser.add_argument("--location", choices=LOCATION_MEALS, default=COMMONS)
 
     parser.add_argument(
         "--date",
@@ -246,20 +239,21 @@ def main():
 
     args = parser.parse_args()
 
-    fetch_and_save_menu(args.date.isoformat(), args.meal)
+    fetch_and_save_menu(args.date.isoformat(), args.meal, location=args.location)
 
 
-def fetch_and_save_menu(menu_date: str, meal_name: str) -> None:
+def fetch_and_save_menu(menu_date: str, meal_name: str, *, location: str = COMMONS) -> None:
     meal_period = MEAL_PERIODS[meal_name]
 
     print(
-        f"Fetching {LOCATION_KEY} | "
+        f"Fetching {location} | "
         f"{menu_date} | {meal_name}"
     )
 
     payload = fetch_menu(
         menu_date=menu_date,
         meal_period=meal_period,
+        location=location,
     )
 
     products, date_maps = extract_menu_rows(payload)
@@ -285,6 +279,7 @@ def fetch_and_save_menu(menu_date: str, meal_name: str) -> None:
         payload=payload,
         menu_date=menu_date,
         meal_name=meal_name,
+        location=location,
     )
 
     print("HTTP Status: 200")

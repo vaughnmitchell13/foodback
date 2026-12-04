@@ -5,22 +5,24 @@ import Link from "next/link";
 import { List, Map as MapIcon, Utensils } from "lucide-react";
 import { CommonsStationMap, getMappedStation } from "@/components/commons-station-map";
 import { TrayStationMenu } from "@/components/tray-station-menu";
+import { getLocationLabel, type LocationKey } from "@/lib/menu-filters";
 import { formatScore, rankDishes, type MenuStation } from "@/lib/menu-rankings";
 import styles from "./tray-menu.module.css";
 
 type Selection = { stationId: number; revealDishId?: string };
 
-export function MenuStations({ stations, date, meal }: { stations: MenuStation[]; date: string; meal: string }) {
-  const firstMapped = stations.find(station => getMappedStation(station.name));
+export function MenuStations({ stations, location, date, meal }: { stations: MenuStation[]; location: LocationKey; date: string; meal: string }) {
+  const commons = location === "commons-dining-hall";
+  const firstMapped = commons ? stations.find(station => getMappedStation(station.name)) : undefined;
   const defaultStation = firstMapped ?? stations[0];
   const [selection, setSelection] = useState<Selection>({ stationId: defaultStation.id });
   const [view, setView] = useState<"map" | "list">(firstMapped ? "map" : "list");
   const browser = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const selected = stations.find(station => station.id === selection.stationId) ?? defaultStation;
-  const unmapped = stations.filter(station => !getMappedStation(station.name));
+  const unmapped = firstMapped ? stations.filter(station => !getMappedStation(station.name)) : [];
   const popular = rankDishes(stations).slice(0, 3);
-  const query = new URLSearchParams({ date, meal });
+  const query = new URLSearchParams({ location, date, meal });
   const votingLocked = stations.every(station => station.dishes.every(dish => !dish.canVote));
 
   useEffect(() => {
@@ -59,7 +61,7 @@ export function MenuStations({ stations, date, meal }: { stations: MenuStation[]
     return (
       <ul className={styles.stationList}>
         {items.map(station => {
-          const Icon = getMappedStation(station.name)?.icon ?? Utensils;
+          const Icon = (commons && getMappedStation(station.name)?.icon) || Utensils;
           return (
             <li key={station.id}>
               <button type="button" data-station={station.name} aria-pressed={selected.id === station.id}
@@ -80,7 +82,7 @@ export function MenuStations({ stations, date, meal }: { stations: MenuStation[]
       <div className={styles.board}>
         <section ref={browser} aria-labelledby="explore-caf" className={styles.browser}>
           <div className={styles.browserHeading}>
-            <h2 id="explore-caf">Explore Caf</h2>
+            <h2 id="explore-caf">{commons ? "Explore Caf" : `Explore ${getLocationLabel(location)}`}</h2>
             {firstMapped && (
               <div className={styles.viewSwitch} role="group" aria-label="Browse stations by">
                 <button type="button" aria-pressed={view === "map"} onClick={() => setView("map")}><MapIcon size={16} aria-hidden="true" />Map</button>
@@ -106,7 +108,7 @@ export function MenuStations({ stations, date, meal }: { stations: MenuStation[]
         </section>
         <div ref={menu} className={styles.detail}>
           <TrayStationMenu key={selection.revealDishId ?? selected.id} station={selected}
-            date={date} meal={meal} description={getMappedStation(selected.name)?.food}
+            location={location} date={date} meal={meal} description={commons ? getMappedStation(selected.name)?.food : undefined}
             revealDishId={selection.revealDishId} onBackToStations={backToStations} />
           {votingLocked && <p className={styles.votingNote}>Voting is locked for this meal.</p>}
         </div>

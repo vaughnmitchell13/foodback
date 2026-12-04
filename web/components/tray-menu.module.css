@@ -3,6 +3,26 @@
   align-items: center;
 }
 
+.locations {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .2rem;
+  padding: .2rem;
+  margin-bottom: 1rem;
+  border: 1px solid var(--tray-line);
+  border-radius: .85rem;
+  background: var(--tray-soft);
+}
+.locations a {
+  padding: .55rem 1rem;
+  border-radius: .65rem;
+  font-weight: 700;
+  color: var(--tray-ink);
+}
+.locations a[aria-current] { background: var(--tray-green); color: #fff9e4; }
+.locations a:hover { text-decoration: underline; }
+.locations a:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; }
+
 .filters {
   flex-wrap: wrap;
   gap: .75rem 1rem;

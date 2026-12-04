@@ -4,12 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { DishVotes } from "@/components/dish-votes";
-import { meals } from "@/lib/menu-filters";
+import { getLocationMeals, type LocationKey } from "@/lib/menu-filters";
 import { formatScore, type MenuServing, type MenuStation } from "@/lib/menu-rankings";
 import styles from "./tray-station-menu.module.css";
 
 type StationMenuProps = {
   station: MenuStation;
+  location: LocationKey;
   date: string;
   meal: string;
   description?: string;
@@ -48,10 +49,10 @@ function ServingFacts({ serving }: { serving: MenuServing }) {
   );
 }
 
-export function TrayStationMenu({ station, date, meal, description, onBackToStations, revealDishId }: StationMenuProps) {
+export function TrayStationMenu({ station, location, date, meal, description, onBackToStations, revealDishId }: StationMenuProps) {
   const [showAll, setShowAll] = useState(() => station.dishes.findIndex((dish) => dish.id === revealDishId) >= previewCount);
-  const query = new URLSearchParams({ date, meal });
-  const mealName = meals.find((option) => option.value === meal)?.label ?? meal;
+  const query = new URLSearchParams({ location, date, meal });
+  const mealName = getLocationMeals(location).find((option) => option.value === meal)?.label ?? meal;
   const dishCount = station.dishes.length;
   const dishes = showAll ? station.dishes : station.dishes.slice(0, previewCount);
 

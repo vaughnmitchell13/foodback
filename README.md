@@ -15,15 +15,15 @@ Foodback automates data collection in an area that W&M Dining currently, to our 
 - Meal planning: Workflow that recommends items based on your proposed intake that week
 - ...
 
-## Daily Commons menu import
+## Daily dining hall menu import
 
-The [GitHub Actions workflow](.github/workflows/daily-commons-menu.yml) runs at 6:15 p.m. Eastern each day. It fetches breakfast, brunch, lunch, dinner, and all-day offerings for the next campus date and loads published meals into Supabase. If one meal fails, the batch attempts the remaining meals and reports which ones need a retry.
+The [GitHub Actions workflow](.github/workflows/daily-commons-menu.yml) runs at 6:15 p.m. Eastern each day for the next campus date. It imports published breakfast, brunch, lunch, dinner, and all-day menus for Commons and breakfast, lunch, and dinner for Marketplace. If a meal fails, the batch attempts both halls' remaining meals and reports which ones need a retry.
 
-To enable the schedule, add `SUPABASE_URL` and `SUPABASE_SECRET_KEY` as repository secrets under **Settings → Secrets and variables → Actions** and put the workflow on the default branch. To retry a date, open **Actions → Import Commons menu → Run workflow** and enter the service date. The loader uses the existing offering IDs when rerun.
+To enable the schedule, add `SUPABASE_URL` and `SUPABASE_SECRET_KEY` as repository secrets under **Settings → Secrets and variables → Actions** and put the workflow on the default branch. To retry a date, open **Actions → Import dining hall menus → Run workflow**, enter the service date, and select a hall or both halls. The loader uses the existing offering IDs when rerun.
 
-For a local check, run `uv run --locked python import_day.py --date 2026-11-10 --dry-run` from `python/`. This fetches and validates the meals without uploading them.
+For a local check, run `uv run --locked python import_day.py --date 2026-12-03 --location market-place --dry-run` from `python/`. This fetches and validates the meals without uploading them. Use `--location all` to check both halls. Omitting the flag preserves the Commons-only CLI behavior.
 
-Verified users can browse published menus in advance. Each offering has a computed `can_vote` flag. For its service date in Williamsburg, breakfast unlocks at 7 a.m., lunch at 10 a.m., and dinner at 3:30 p.m. Votes remain eligible after the meal. Brunch is listed for weekends only, and both brunch and all-day stay locked because Commons publishes no start time for them. These rules use the regular [Commons hours](https://williamandmary.mydininghub.com/en/location/commons-dining-hall).
+Verified users can browse published menus in advance. Votes open at the hall's regular service start in Williamsburg and remain open after the meal. Commons breakfast opens at 7 a.m., lunch at 10 a.m., and dinner at 3:30 p.m. Commons brunch and all-day stay locked. Marketplace weekday breakfast opens at 7 a.m. and lunch at 10:30 a.m. Its two published weekend morning menus open at 10 a.m. Marketplace dinner opens daily at 4 p.m. [Commons hours](https://williamandmary.mydininghub.com/en/location/commons-dining-hall) · [Marketplace hours](https://williamandmary.mydininghub.com/en/location/market-place)
 
 Each dish shows its net score, vote count, and the signed-in student's current vote. Once service starts, a verified student can upvote or downvote it. Changing direction replaces the previous vote; clicking the selected direction again removes it. The database checks eligibility when setting or changing votes and allows verified students to withdraw their own votes. It shares only aggregates and the student's own vote. Popular Today and Most liked include only positive scores; Least liked includes only negative scores. Zero-score items appear in neither ranking.
 

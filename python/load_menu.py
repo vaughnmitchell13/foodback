@@ -8,10 +8,11 @@ from pathlib import Path
 from dotenv import load_dotenv
 from supabase import create_client
 
+from dining_locations import COMMONS, LOCATION_MEALS, MEAL_PERIODS
+
 BASE_DIR = Path(__file__).resolve().parent
 PROCESSED_DIR = BASE_DIR / "data" / "processed"
 
-LOCATION_KEY = "commons-dining-hall"
 BATCH_SIZE = 100
 
 # Table name, JSON file, conflict columns
@@ -106,6 +107,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Load transformed Foodback menus."
     )
+    parser.add_argument("--location", choices=LOCATION_MEALS, default=COMMONS)
 
     parser.add_argument(
         "--date",
@@ -116,13 +118,7 @@ def main():
     parser.add_argument(
         "--meal",
         required=True,
-        choices=[
-            "breakfast",
-            "brunch",
-            "lunch",
-            "dinner",
-            "all-day",
-        ],
+        choices=MEAL_PERIODS,
     )
 
     parser.add_argument(
@@ -133,13 +129,11 @@ def main():
 
     args = parser.parse_args()
 
-    load_menu(args.date.isoformat(), args.meal, dry_run=args.dry_run)
+    load_menu(args.date.isoformat(), args.meal, location=args.location, dry_run=args.dry_run)
 
 
-def load_menu(menu_date: str, meal_name: str, *, dry_run: bool = False) -> None:
-    folder = PROCESSED_DIR / (
-        f"{LOCATION_KEY}_{menu_date}_{meal_name}"
-    )
+def load_menu(menu_date: str, meal_name: str, *, location: str = COMMONS, dry_run: bool = False) -> None:
+    folder = PROCESSED_DIR / f"{location}_{menu_date}_{meal_name}"
 
     # Read every dataset before writing anything
     datasets = {

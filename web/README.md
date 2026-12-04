@@ -10,14 +10,29 @@ The Before User Created hook is `public.enforce_wm_signup(jsonb)`. It normalizes
 
 ## Menu and dashboard
 
-The protected navigation contains Menu (`/protected`), Dashboard (`/protected/dashboard`), Favorites, and Build-a-Plate (`/protected/build-a-plate`). Favorites is a placeholder. Menu, Dashboard, and Build-a-Plate share date and meal filters and preserve an explicit selection when navigating between them. Build-a-Plate uses the selected menu's published serving options and nutrition. Its draft is kept in the current browser tab for the verified account, date, and meal.
+The protected navigation contains Menu (`/protected`), Dashboard (`/protected/dashboard`), Favorites, and Build-a-Plate (`/protected/build-a-plate`). Favorites is a placeholder. Menu, Dashboard, and Build-a-Plate share hall, date, and meal filters. Opening a hall selects its latest published date through today in Williamsburg. If it has only future data, the first upcoming date is selected. On the current date, the default is the latest published meal whose regular service has started, or the first published meal before opening. Past dates show their last meal and upcoming dates show their first. Explicit selections carry across navigation. Plate drafts are kept in the current tab for the verified account, hall, date, and meal.
 
 Explore Caf lets diners select one Commons station at a time by location on the map or by name in the list. Stations without published dishes are dimmed on the map. Published stations without a mapped location appear below the map and in the list. The station menu shows the first four dishes, with a button to show the rest. Each dish has a serving details control for portion size, calories, protein, carbs, fat, and sodium. Votes and dish links are separate controls. Dish names, Popular Today entries, and Dashboard items link to `/protected/dishes/[offeringId]`.
 
-Each dish page loads the exact Commons offering and its linked serving options, with a serving-size selector for calories, protein, carbohydrates, total fat, sodium, ingredients, and allergen information. Missing values are marked unavailable or not provided. Zero remains zero. The source's incomplete-allergen flag is displayed without implying that an empty statement means allergen-free. Serving choice persists through vote refreshes. Back to menu uses the offering's actual date and meal, selects its station, and opens its serving details. Missing offerings have a not-found page. Failed queries have a separate error message. No migration is required for these details.
+Marketplace uses its published station names in a list. Each dish page loads the exact offering and its linked serving options, with a serving-size selector for calories, protein, carbohydrates, total fat, sodium, ingredients, and allergen information. Missing values are marked unavailable or not provided. Zero remains zero. The source's incomplete-allergen flag is displayed without implying that an empty statement means allergen-free. Serving choice persists through vote refreshes. Back to menu uses the offering's actual hall, date and meal, selects its station, and opens its serving details.
 
 Popular Today shows up to three offerings with positive net scores below the menu for the selected date and meal. Dashboard shows up to five most-liked offerings with positive scores and five least-liked offerings with negative scores. The two lists never overlap. Unrated and zero-net-score offerings are excluded from both lists. Tied items with actual votes still contribute to the dashboard's total votes and rated-item count. Empty categories explain when no offerings have a positive or negative score yet. Equal scores use vote count, name, then offering ID as tie-breakers. Station names distinguish repeated dishes. No example ratings or fallback menu data are used.
 
+
+## Dish comments
+
+Verified students can leave a comment of up to 500 characters on a specific offering. Every submission requires an unchecked-by-default acknowledgement that peers see an anonymous comment and Foodback admins can review the account email to identify its author. The database records the notice version with the submission time. The student-facing API returns only the published text, posting time and comment ID.
+
+Comments enter a private review queue. A Supabase project administrator can review it in the SQL Editor:
+
+```sql
+select id, offering_id, body, created_at
+from foodback_private.offering_comments
+where review_status = 'pending'
+order by created_at, id;
+```
+
+After reviewing a comment, set its `review_status` to `published` or `rejected` by ID in the private table. The author reference joins to `auth.users.id` if an administrator needs to identify the account. Keep `foodback_private` outside the Data API's exposed schemas.
 
 ## Supabase setup
 
@@ -34,7 +49,7 @@ To use a running local Supabase stack with the menu schema provisioned, run `npx
 
 1. Open `http://localhost:3000/`, `/protected`, and `/auth/update-password` in a signed-out browser. Each should redirect to `/auth/login`.
 2. At `/auth/sign-up`, try `student@dept.wm.edu` and `student@wm.edu.example`. Each should display the W&M validation message. With a fresh W&M address you control, sign up and check that login and direct menu access are denied before opening the confirmation email.
-3. Open the confirmation link. Expect the Commons menu at `/protected`. If November 4, 2026 lunch has been imported, select that date and Lunch, then choose **Show menu**. Look for Plant-Based Chicken Nuggets under Root. Refresh, log out, revisit `/protected`, and sign back in with the password. Confirm that only the verified session reaches the menu.
+3. Open the confirmation link. Expect the Commons menu at `/protected`. If November 4, 2026 lunch has been imported, select that date and Lunch. Each change updates the menu immediately. Look for Plant-Based Chicken Nuggets under Root. Refresh, log out, revisit `/protected`, and sign back in with the password. Confirm that only the verified session reaches the menu.
 4. Log out, request a reset from `/auth/forgot-password`, and open the recovery email. Set a new password, log out and log back in with it. A consumed or expired link should reach the auth error page.
 5. After applying the migration, query each menu table with the publishable key and a verified W&M user's session. It should return existing rows. An existing non-W&M or unconfirmed account with a valid test session should see zero rows. An anonymous caller should receive a permission error. Use the Data API or a role-scoped SQL test for this check.
 

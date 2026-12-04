@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getVoteSummary, rankDishes } from "../lib/menu-rankings.ts";
-import { resolveMenuFilters } from "../lib/menu-filters.ts";
+import { campusClock, choosePublishedMeal, getLocationMeals, resolveMenuFilters } from "../lib/menu-filters.ts";
 
 function dish(id, score, voteCount) {
   return { id, name: id, score, voteCount, canVote: true, myVote: null, servings: [] };
@@ -72,5 +72,30 @@ test("both pages resolve valid selections and reject impossible or repeated filt
   assert.equal(resolveMenuFilters({ date: ["2026-11-16", "2026-11-17"] }).date, null);
   assert.equal(resolveMenuFilters({ date: "2026-11-16", meal: ["lunch", "dinner"] }).meal, undefined);
   assert.equal(resolveMenuFilters({ date: "2026-11-16", meal: "unknown" }).meal, undefined);
-  assert.equal(resolveMenuFilters({ date: "2026-11-16" }).meal.value, "lunch");
+  assert.equal(resolveMenuFilters({ date: "2026-11-16" }).meal, undefined);
+  assert.equal(resolveMenuFilters({ location: "unknown" }).valid, false);
+  assert.equal(resolveMenuFilters({ location: ["market-place", "commons-dining-hall"] }).valid, false);
+  assert.equal(resolveMenuFilters({ location: "market-place", meal: "brunch" }).valid, false);
+  assert.equal(resolveMenuFilters({}).location, "commons-dining-hall");
+  assert.deepEqual(getLocationMeals("market-place").map(meal => meal.id), [10, 25, 16]);
+});
+
+test("defaults follow the latest published meal that has started in the hall's local time", () => {
+  const date = "2026-12-03";
+  function meal(location, instant, ids = [10, 25, 16]) {
+    return choosePublishedMeal(location, date, ids, campusClock(new Date(instant)))?.value;
+  }
+  assert.equal(meal("commons-dining-hall", "2026-12-03T15:15:00Z"), "lunch");
+  assert.equal(meal("market-place", "2026-12-03T15:15:00Z"), "breakfast");
+  assert.equal(meal("market-place", "2026-12-03T15:30:00Z"), "lunch");
+  assert.equal(meal("commons-dining-hall", "2026-12-03T20:30:00Z"), "dinner");
+  assert.equal(meal("market-place", "2026-12-03T20:30:00Z"), "lunch");
+  assert.equal(meal("market-place", "2026-12-03T21:00:00Z", [10, 25]), "lunch");
+  assert.equal(meal("market-place", "2026-12-03T09:00:00Z"), "breakfast");
+  assert.equal(meal("commons-dining-hall", "2026-12-04T04:50:00Z", [4, 16]), "dinner");
+  assert.equal(meal("commons-dining-hall", "2026-12-04T05:01:00Z", [4]), "all-day");
+  assert.equal(meal("commons-dining-hall", "2026-12-02T18:00:00Z"), "breakfast");
+  assert.equal(meal("market-place", "2026-12-04T17:00:00Z"), "dinner");
+  assert.equal(meal("market-place", "2026-12-03T15:30:00Z", []), undefined);
+  assert.deepEqual(campusClock(new Date("2026-07-05T03:59:00Z")), { date: "2026-07-04", minutes: 1439 });
 });

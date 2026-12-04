@@ -3,36 +3,12 @@ import json
 from datetime import date
 from pathlib import Path
 
+from dining_locations import COMMONS, LOCATION_MEALS, MEAL_PERIODS, STATIONS
 from menu_response import extract_menu_rows
 
 BASE_DIR = Path(__file__).resolve().parent
 RAW_DIR = BASE_DIR/"data"/"raw"
 PROCESSED_DIR = BASE_DIR/"data"/"processed"
-
-LOCATION_KEY = "commons-dining-hall"
-
-MEAL_PERIODS = {
-    "breakfast": 10,
-    "brunch": 13,
-    "lunch": 25,
-    "dinner": 16,
-    "all-day": 4,
-}
-
-STATIONS = {
-    131770: "Ignite",
-    131797: "Simmer & Thyme",
-    131794: "One World Kitchen",
-    131791: "Savory Stack",
-    131773: "Savor & Spice",
-    131788: "Piazza",
-    131782: "True Balance",
-    131767: "Greens & Grains",
-    131779: "Root",
-    131785: "Foodie Fest",
-    131776: "Confectionary",
-    131800: "TB Smoothies",
-}
 
 def load_json(path: Path) -> dict:
     """Read a JSON file."""
@@ -74,7 +50,13 @@ def has_unknown_allergens(value) -> bool:
 
     return bool(value)   
 
-def transform_products(products: list):
+def catalog_id(source_id: str, location: str) -> str:
+    # Commons keys predate multi-hall imports. Other halls can reuse recipe IDs
+    # with different metadata, and each serving must keep its hall's recipe.
+    return source_id if location == COMMONS else f"{location}|{source_id}"
+
+
+def transform_products(products: list, *, location: str = COMMONS):
     """
     Extract unique recipes and serving options.
 
@@ -90,7 +72,7 @@ def transform_products(products: list):
     for product in products:
         attrs = get_attributes(product)
 
-        recipe_id = attrs["recipe_id"]
+        recipe_id = catalog_id(attrs["recipe_id"], location)
         product_sku = product["sku"]
 
         product_to_recipe[product_sku] = recipe_id
@@ -153,7 +135,7 @@ def transform_products(products: list):
             )
 
             servings[sku] = {
-                "sku": sku,
+                "sku": catalog_id(sku, location),
                 "recipe_id": recipe_id,
                 "serving_size": serving_size,
 
@@ -188,7 +170,10 @@ def transform_products(products: list):
 
     return recipes, servings, product_to_recipe
 
-def transform_offerings(date_sku_map: list, meal_period_id: int,product_to_recipe: dict, servings: dict,):
+def transform_offerings(
+    date_sku_map: list, meal_period_id: int, product_to_recipe: dict, servings: dict,
+    *, location: str = COMMONS,
+):
     """
     Associate recipes with dates, meal periods,
     stations, and their available serving SKUs.
@@ -204,7 +189,7 @@ def transform_offerings(date_sku_map: list, meal_period_id: int,product_to_recip
         for station in day["stations"]:
             station_id = station["id"]
 
-            station_name = STATIONS.get(
+            station_name = STATIONS[location].get(
                 station_id,
                 f"Unknown station {station_id}",
             )
@@ -230,14 +215,14 @@ def transform_offerings(date_sku_map: list, meal_period_id: int,product_to_recip
 
                 # Deterministic key for the scheduled offering.
                 offering_id = (
-                    f"{LOCATION_KEY}|{menu_date}|"
+                    f"{location}|{menu_date}|"
                     f"{meal_period_id}|{station_id}|"
                     f"{product_sku}"
                 )
 
                 offerings[offering_id] = {
                     "offering_id": offering_id,
-                    "location_key": LOCATION_KEY,
+                    "location_key": location,
                     "date": menu_date,
                     "meal_period_id": meal_period_id,
                     "station_id": station_id,
@@ -261,15 +246,15 @@ def transform_offerings(date_sku_map: list, meal_period_id: int,product_to_recip
 
                     offering_servings.append({
                         "offering_id": offering_id,
-                        "serving_sku": serving_sku,
+                        "serving_sku": servings[serving_sku]["sku"],
                     })
 
     return offerings, offering_servings
 
-def transform_menu(menu_date: str, meal_name: str):
+def transform_menu(menu_date: str, meal_name: str, *, location: str = COMMONS):
     """Load a raw menu and save normalized datasets."""
 
-    filename = (f"{LOCATION_KEY}_{menu_date}_{meal_name}.json")
+    filename = f"{location}_{menu_date}_{meal_name}.json"
 
     raw_path = RAW_DIR / filename
     metadata_path = raw_path.with_suffix(".meta.json")
@@ -283,7 +268,7 @@ def transform_menu(menu_date: str, meal_name: str):
     if (
         metadata["date"] != menu_date
         or metadata["mealPeriod"] != meal_period_id
-        or metadata["locationUrlKey"] != LOCATION_KEY
+        or metadata["locationUrlKey"] != location
     ):
         raise ValueError("Request metadata does not match the selected menu.")
 
@@ -293,13 +278,15 @@ def transform_menu(menu_date: str, meal_name: str):
         raise ValueError("Response date does not match requested date.")
 
     # Transform the products.
-    recipes, servings, product_to_recipe = (transform_products(products))
+    recipes, servings, product_to_recipe = transform_products(products, location=location)
 
     # Transform the scheduled offerings.
-    offerings, offering_servings = transform_offerings(date_sku_map,meal_period_id,product_to_recipe,servings)
+    offerings, offering_servings = transform_offerings(
+        date_sku_map, meal_period_id, product_to_recipe, servings, location=location,
+    )
 
     # Saving the menu/meal data
-    output_dir = (PROCESSED_DIR/ f"{LOCATION_KEY}_{menu_date}_{meal_name}")
+    output_dir = PROCESSED_DIR / f"{location}_{menu_date}_{meal_name}"
 
     save_json(output_dir / "recipes.json", list(recipes.values()))
 
@@ -321,6 +308,7 @@ def transform_menu(menu_date: str, meal_name: str):
 
 def main():
     parser = argparse.ArgumentParser(description="Transform W&M Dining GraphQL menus.")
+    parser.add_argument("--location", choices=LOCATION_MEALS, default=COMMONS)
 
     parser.add_argument(
         "--date",
@@ -341,6 +329,7 @@ def main():
     transform_menu(
         menu_date=args.date.isoformat(),
         meal_name=args.meal,
+        location=args.location,
     )
 
 

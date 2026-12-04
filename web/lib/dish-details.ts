@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { locations, type LocationKey } from "@/lib/menu-filters";
 
 export type NutritionServing = {
   sku: string;
@@ -15,6 +16,7 @@ export type NutritionServing = {
 
 export type DishDetails = {
   id: string;
+  location: LocationKey;
   name: string;
   description: string | null;
   stationName: string;
@@ -38,7 +40,7 @@ export async function getDishDetails(offeringId: string): Promise<DishDetailsRes
     const { data, error } = await supabase
       .from("menu_offerings")
       .select(`
-        offering_id, station_name, date, meal_period_id,
+        offering_id, location_key, station_name, date, meal_period_id,
         can_vote, vote_score, vote_count, offering_votes(value),
         ...recipes(name, description),
         offering_servings(...servings(
@@ -47,7 +49,7 @@ export async function getDishDetails(offeringId: string): Promise<DishDetailsRes
         ))
       `)
       .eq("offering_id", offeringId)
-      .eq("location_key", "commons-dining-hall")
+      .in("location_key", locations.map(location => location.key))
       .maybeSingle();
 
     if (error) return { status: "error" };
@@ -57,6 +59,7 @@ export async function getDishDetails(offeringId: string): Promise<DishDetailsRes
       status: "found",
       dish: {
         id: data.offering_id,
+        location: data.location_key,
         name: data.name,
         description: data.description,
         stationName: data.station_name,

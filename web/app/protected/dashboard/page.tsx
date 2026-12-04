@@ -1,13 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { MenuFilters } from "@/components/menu-filters";
-import { getCommonsMenu } from "@/lib/commons-menu";
-import { resolveMenuFilters, type MenuPageProps } from "@/lib/menu-filters";
+import { FilteredMenu, type DiningSelection } from "@/components/menu-filters";
+import { getDiningMenu } from "@/lib/dining-menu";
+import type { MenuPageProps } from "@/lib/menu-filters";
 import { formatScore, getVoteSummary, rankDishes, type RankedDish } from "@/lib/menu-rankings";
 import styles from "@/components/tray-workspace.module.css";
 
-function Ranking({ title, dishes, emptyMessage, date, meal }: { title: string; dishes: RankedDish[]; emptyMessage: string; date: string; meal: string }) {
-  const query = new URLSearchParams({ date, meal });
+function Ranking({ title, dishes, emptyMessage, query }: { title: string; dishes: RankedDish[]; emptyMessage: string; query: string }) {
   return (
     <section className={styles.panel}>
       <h2>{title}</h2>
@@ -31,12 +30,13 @@ function Ranking({ title, dishes, emptyMessage, date, meal }: { title: string; d
   );
 }
 
-async function Rankings({ date, meal }: { date: string; meal: { id: number; value: string } }) {
-  const stations = await getCommonsMenu(date, meal.id);
+async function Rankings({ location, date, meal }: DiningSelection) {
+  const stations = await getDiningMenu(location, date, meal.id);
   if (stations === null) return <p className={styles.status} role="alert">Couldn’t load rankings. Please try again.</p>;
   if (stations.length === 0) return <p className={styles.status}>No menu is available for this date and meal.</p>;
 
   const { totalVotes, ratedItems } = getVoteSummary(stations);
+  const query = new URLSearchParams({ location, date, meal: meal.value }).toString();
   if (ratedItems === 0) {
     return <p className={styles.status}><strong>No votes yet for this date and meal.</strong> Rankings will appear when students vote on the menu.</p>;
   }
@@ -49,26 +49,9 @@ async function Rankings({ date, meal }: { date: string; meal: { id: number; valu
         {" "}Zero-score items count toward these totals but appear in neither list. Each list shows up to five items.
       </p>
       <div className={styles.rankingGrid}>
-        <Ranking title="Most liked" dishes={rankDishes(stations).slice(0, 5)} emptyMessage="No positively rated items yet." date={date} meal={meal.value} />
-        <Ranking title="Least liked" dishes={rankDishes(stations, "least").slice(0, 5)} emptyMessage="No negatively rated items yet." date={date} meal={meal.value} />
+        <Ranking title="Most liked" dishes={rankDishes(stations).slice(0, 5)} emptyMessage="No positively rated items yet." query={query} />
+        <Ranking title="Least liked" dishes={rankDishes(stations, "least").slice(0, 5)} emptyMessage="No negatively rated items yet." query={query} />
       </div>
-    </>
-  );
-}
-
-async function Dashboard({ searchParams }: MenuPageProps) {
-  const { date, meal } = resolveMenuFilters(await searchParams);
-
-  return (
-    <>
-      <MenuFilters action="/protected/dashboard" date={date} meal={meal?.value} />
-      {date && meal ? (
-        <Suspense key={date + meal.value} fallback={<p className={styles.status} role="status">Loading rankings…</p>}>
-          <Rankings date={date} meal={meal} />
-        </Suspense>
-      ) : (
-        <p className={styles.status} role="alert">Choose a valid date and meal.</p>
-      )}
     </>
   );
 }
@@ -78,10 +61,10 @@ export default function DashboardPage({ searchParams }: MenuPageProps) {
     <>
       <header className={styles.heading}>
         <h1>Dashboard</h1>
-        <p>What students think of Commons, for the selected date and meal.</p>
+        <p>See how students rated dishes at your dining hall for the selected meal.</p>
       </header>
       <Suspense fallback={<p className={styles.status} role="status">Loading rankings…</p>}>
-        <Dashboard searchParams={searchParams} />
+        <FilteredMenu action="/protected/dashboard" searchParams={searchParams} content={Rankings} />
       </Suspense>
     </>
   );

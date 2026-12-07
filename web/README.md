@@ -25,18 +25,36 @@ The star between the voting buttons saves a recipe to the verified account, incl
 
 ## Dish comments
 
-Verified students can leave a comment of up to 500 characters on a specific offering. Every submission requires an unchecked-by-default acknowledgement that peers see an anonymous comment and Foodback admins can review the account email to identify its author. The database records the notice version with the submission time. The student-facing API returns only the published text, posting time and comment ID.
+Verified W&M users can submit up to 500 characters about an offering. The form explains automated screening, possible dashboard placement, peer anonymity and the administrator’s ability to identify the account. Each new submission requires acknowledgment. The author can check their latest submission on that dish and revise a rejected comment.
 
-Comments enter a private review queue. A Supabase project administrator can review it in the SQL Editor:
+The database limits each account to five new submissions per ten minutes. Repeating the same text on the same offering within an hour is screened locally as spam, ignoring case and whitespace. Retrying a submission with the same ID is idempotent. A private worker checks for obvious email addresses and phone numbers and sends only the remaining comment text to OpenAI’s dedicated `omni-moderation-latest` endpoint. An unflagged result publishes the original text. Flagged comments stay private. Temporary failures keep a comment pending, with delayed retries and a shared cooldown. Keep `foodback_private` outside the exposed Data API schemas.
 
-```sql
-select id, offering_id, body, created_at
-from foodback_private.offering_comments
-where review_status = 'pending'
-order by created_at, id;
-```
+Earlier published comments receive local scores during migration. Earlier pending submissions retain their original notice and stay private until manually resolved or resubmitted with the new acknowledgment.
 
-After reviewing a comment, set its `review_status` to `published` or `rejected` by ID in the private table. The author reference joins to `auth.users.id` if an administrator needs to identify the account. Keep `foodback_private` outside the Data API's exposed schemas.
+### How Student notes are selected
+
+PostgreSQL scores each comment at publication. Score 0 covers stand-alone reactions and unrecognized descriptions. Score 1 covers a recognized general opinion tied to the dish, a time or a comparison. Score 2 requires a concrete observation. The database stores the first matching phrase for inspection. The latest migration also re-scores previously published comments in PostgreSQL. [Local scoring rules](../supabase/migrations/20261207000400_flexible_note_modifiers.sql)
+
+The rules look for food or a dish component paired with a description of texture, taste, temperature or size. They also recognize portions with a quantity, preparation such as “made to order,” availability such as “sold out,” and fragments such as “crispy on the outside.” Catalog titles are masked during matching so names such as “Hot Dog” do not count as observations. Questions and common wishes, predictions and recollections are skipped within their clause. Negation stays in the evidence. The scorer has a finite English vocabulary and gives no extra weight to positive or negative wording.
+
+English modifiers ending in `-ly` can appear before a recognized quality, alone or in combination. “The tofu was extremely dry” and “the tofu was surprisingly evenly seasoned” both qualify. Common shorter phrases such as “too” and “a little” also work. Words that suggest hearsay or uncertainty, such as “supposedly” and “possibly,” are excluded from that pattern. “The tofu was on a dry plate” describes the plate and earns no texture credit for the tofu.
+
+For the selected hall, date and meal, the dashboard takes the newest published score-2 comment per offering and then the newest three across those offerings. Comment ID breaks equal-time ties. Each card links to the dish and shows the full original comment, including qualifications such as when the author ate it. Notes are eligible before the first vote.
+
+### Activate automated screening on hosted Supabase
+
+1. Confirm the project uses the Supabase Free plan with capacity for database, network and Edge Functions usage. The scheduler can invoke the worker at most once per minute, only when work is due. The dedicated OpenAI moderation endpoint is free and rate-limited. [OpenAI moderation](https://developers.openai.com/api/docs/models/omni-moderation-latest) · [Supabase Edge Function pricing](https://supabase.com/docs/guides/functions/pricing)
+2. Create an OpenAI project API key with access to `POST /v1/moderations`. In **Supabase → Edge Functions → Secrets**, set `OPENAI_API_KEY` and `FOODBACK_MODERATION_WORKER_TOKEN`. Generate a random worker token, for example with `node -p "require('node:crypto').randomBytes(32).toString('hex')"`.
+3. In **Supabase Vault**, set `foodback_moderation_worker_token` to that same worker token and `foodback_project_url` to the project’s HTTPS API origin (for example, `https://<ref>.supabase.co`). Store the OpenAI key only in Edge Function secrets. [Supabase Vault](https://supabase.com/docs/guides/database/vault)
+4. From the repository root, apply the migrations, deploy the worker, then install the named schedule. Deploy the updated web app alongside these changes so students see the new notice.
+
+   ```powershell
+   npx supabase@3 db push --remote
+   npx supabase@3 functions deploy screen-comments
+   npx supabase@3 db query --remote --file supabase/setup/schedule-comment-screening.sql
+   ```
+
+5. In a meal with no votes, submit a benign test observation such as “The crust stayed crisp under the sauce.” After a successful scheduler run, check that the author sees the published receipt and the dashboard shows the same full comment. Check **Cron** and the function’s invocation status if it stays pending. To pause dispatch, disable the `foodback-screen-comments` job in Supabase Cron. [Scheduler SQL](../supabase/setup/schedule-comment-screening.sql) · [Scheduled functions](https://supabase.com/docs/guides/functions/schedule-functions)
 
 ## Supabase setup
 

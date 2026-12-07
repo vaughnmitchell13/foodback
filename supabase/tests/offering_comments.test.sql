@@ -19,14 +19,14 @@ select throws_ok(
 select throws_ok($$select * from foodback_private.offering_comments$$,
   '42501', null, 'Students cannot read the private table');
 select lives_ok(
-  $$select submit_offering_comment('comment-test-offering', 'Test review', 1, 'b8067f91-0a64-4639-b73d-e5c015ddaa25')$$,
+  $$select submit_offering_comment('comment-test-offering', 'Test review', 2, 'b8067f91-0a64-4639-b73d-e5c015ddaa25')$$,
   'A verified student can submit an acknowledged comment');
 select is_empty($$select * from read_offering_comments('comment-test-offering')$$,
   'Pending comments are hidden even from their author');
 
 reset role;
 select is((select u.email from foodback_private.offering_comments c join auth.users u on u.id = c.author_id
-           where c.offering_id = 'comment-test-offering' and c.identity_notice_version = 1),
+           where c.offering_id = 'comment-test-offering' and c.identity_notice_version = 2),
   'comment-test@wm.edu', 'Administrators can identify the author and verify acknowledgment');
 update foodback_private.offering_comments set review_status = 'published' where offering_id = 'comment-test-offering';
 

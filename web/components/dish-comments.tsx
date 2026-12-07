@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { getDishComments, type CommentPage } from "@/lib/dish-comments";
 
@@ -8,6 +8,18 @@ const buttonStyle = "rounded-md border px-3 py-2 text-sm font-semibold disabled:
 const postedDate = new Intl.DateTimeFormat("en-US", {
   timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short",
 });
+
+type Receipt = { status: "pending" | "rejected" | "published"; reason: string | null; body: string | null };
+
+function receiptMessage(receipt: Receipt) {
+  if (receipt.status === "published") return "Your latest comment was published.";
+  if (receipt.reason === "legacy") return "Your earlier comment is private. To use automatic screening, submit it again with the updated notice.";
+  if (receipt.status === "pending") return "Your latest comment is private while screening is in progress.";
+  if (receipt.reason === "contact") return "Your comment was kept private because it contains contact details. Please remove them before resubmitting.";
+  if (receipt.reason === "spam") return "This repeats a recent comment and was kept private.";
+  if (receipt.reason === "content") return "Your comment was kept private after content screening. You can revise it and try again.";
+  return "Your latest comment was kept private.";
+}
 
 export function DishComments({ offeringId, initial }: { offeringId: string; initial: CommentPage | null }) {
   const [page, setPage] = useState(initial);
@@ -17,7 +29,47 @@ export function DishComments({ offeringId, initial }: { offeringId: string; init
   const [acknowledged, setAcknowledged] = useState(false);
   const [posting, setPosting] = useState(false);
   const [feedback, setFeedback] = useState("");
+  const [receipt, setReceipt] = useState<Receipt | null>(null);
+  const [receiptError, setReceiptError] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(false);
+  const [lastChecked, setLastChecked] = useState("");
+  const [statusRefresh, setStatusRefresh] = useState(0);
   const submission = useRef<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    let checks = 0;
+    const client = createClient();
+    async function check() {
+      setCheckingStatus(true);
+      try {
+        const { data, error } = await client.rpc("read_my_comment_status", { p_offering_id: offeringId })
+          .returns<Receipt[]>();
+        if (cancelled) return;
+        if (error || !Array.isArray(data)) throw new Error("Status unavailable");
+        const latest = data[0] ?? null;
+        setReceipt(latest);
+        setReceiptError(false);
+        if (latest?.status === "pending" && latest.reason !== "legacy") {
+          setLastChecked(new Date().toLocaleTimeString());
+        }
+        if (latest?.status === "published" && (checks > 0 || statusRefresh > 0)) {
+          const updated = await getDishComments(client, offeringId).catch(() => null);
+          if (!cancelled && updated) { setPage(updated); setLoadError(false); }
+        }
+        if (latest?.status === "pending" && latest.reason !== "legacy" && ++checks < 6) {
+          timer = setTimeout(check, 30_000);
+        }
+      } catch {
+        if (!cancelled) setReceiptError(true);
+      } finally {
+        if (!cancelled) setCheckingStatus(false);
+      }
+    }
+    void check();
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [offeringId, statusRefresh]);
 
   async function loadMore() {
     setLoading(true);
@@ -40,14 +92,20 @@ export function DishComments({ offeringId, initial }: { offeringId: string; init
     try {
       submission.current ??= crypto.randomUUID();
       const { error } = await createClient().rpc("submit_offering_comment", {
-        p_offering_id: offeringId, p_body: body.trim(), p_acknowledged_version: 1,
+        p_offering_id: offeringId, p_body: body.trim(), p_acknowledged_version: 2,
         p_submission_id: submission.current,
       });
+      if (error?.code === "PT429") {
+        setFeedback("You’ve reached the comment limit. Try again in ten minutes.");
+        return;
+      }
       if (error) throw new Error("Submission failed");
       submission.current = null;
       setBody("");
       setAcknowledged(false);
-      setFeedback("Your comment was submitted for review.");
+      setLastChecked("");
+      setReceipt({ status: "pending", reason: null, body: null });
+      setStatusRefresh(value => value + 1);
     } catch {
       setFeedback("Couldn’t confirm your submission. You can try again.");
     } finally {
@@ -75,19 +133,37 @@ export function DishComments({ offeringId, initial }: { offeringId: string; init
       </button>}
       <form className="max-w-xl space-y-3" onSubmit={submit}>
         <label htmlFor="dish-comment" className="block text-sm font-semibold">Comment on this dish</label>
+        <p id="comment-moderation-notice" className="text-sm text-muted-foreground">
+          Comments are moderated. Allow about a minute for approved comments to appear.
+        </p>
         <textarea id="dish-comment" className="block w-full rounded-md border bg-background p-2"
-          rows={3} maxLength={500} required disabled={posting} value={body}
+          aria-describedby="comment-moderation-notice" rows={3} maxLength={500} required disabled={posting} value={body}
           onChange={event => { setBody(event.target.value); submission.current = null; setFeedback(""); }} />
         <label className="flex items-start gap-2 text-sm">
           <input type="checkbox" className="mt-1" required checked={acknowledged} disabled={posting}
             onChange={event => setAcknowledged(event.target.checked)} />
-          <span>I understand that my comment is anonymous to other students, and Foodback admins can review my account email and identify me as its author.</span>
+          <span>I agree to automated screening. Foodback may send my comment text to OpenAI for moderation and feature my published comment on the dashboard. Other students see it anonymously. Foodback admins can identify me through my account email.</span>
         </label>
         <button type="submit" className={buttonStyle} disabled={posting || !acknowledged || !body.trim()}>
-          {posting ? "Submitting…" : "Submit for review"}
+          {posting ? "Submitting…" : "Submit comment"}
         </button>
         <p role="status" className="text-sm">{feedback}</p>
       </form>
+      {receipt && <p className="text-sm" role="status">
+        {receiptMessage(receipt)}
+        {receipt.status === "pending" && receipt.reason !== "legacy" && lastChecked && ` Last checked at ${lastChecked}.`}
+      </p>}
+      {receiptError && <p className="text-sm" role="status">Couldn’t check your comment status.</p>}
+      {(receiptError || (receipt?.status === "pending" && receipt.reason !== "legacy")) &&
+        <button type="button" className={buttonStyle} disabled={checkingStatus} aria-busy={checkingStatus}
+          onClick={() => setStatusRefresh(value => value + 1)}>
+          {checkingStatus ? "Checking…" : receiptError ? "Retry status check" : "Check status"}
+        </button>}
+      {receipt?.status === "rejected" && receipt.body && !body &&
+        <button type="button" className={buttonStyle} onClick={() => {
+          setBody(receipt.body ?? ""); setAcknowledged(false); submission.current = null; setFeedback("");
+          document.getElementById("dish-comment")?.focus();
+        }}>Revise comment</button>}
     </section>
   );
 }

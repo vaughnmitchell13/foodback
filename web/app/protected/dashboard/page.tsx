@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { FilteredMenu, type DiningSelection } from "@/components/menu-filters";
 import { getDiningMenu } from "@/lib/dining-menu";
+import { createClient } from "@/lib/supabase/server";
 import type { MenuPageProps } from "@/lib/menu-filters";
 import { formatScore, getVoteSummary, rankDishes, type RankedDish } from "@/lib/menu-rankings";
 import styles from "@/components/tray-workspace.module.css";
@@ -56,15 +57,56 @@ async function Rankings({ location, date, meal }: DiningSelection) {
   );
 }
 
+type StudentNote = { comment_id: string; offering_id: string; dish_name: string; station_name: string; body: string };
+
+async function StudentNotes({ location, date, meal }: DiningSelection) {
+  const client = await createClient();
+  const { data, error } = await client.rpc("read_student_notes", {
+    p_location: location, p_date: date, p_meal_id: meal.id,
+  }).returns<StudentNote[]>();
+  const query = new URLSearchParams({ location, date, meal: meal.value }).toString();
+
+  return (
+    <section className={styles.panel} aria-labelledby="student-notes">
+      <h2 id="student-notes">Student notes</h2>
+      {error || !Array.isArray(data) ? <p className={styles.empty} role="alert">Couldn’t load student notes.</p>
+        : data.length === 0 ? <p className={styles.empty}>No featured comments for this meal yet.</p>
+        : <ul className={styles.rankings}>
+            {data.map(note => (
+              <li key={note.comment_id}>
+                <div className="min-w-0">
+                  <Link className={styles.dishLink}
+                    href={`/protected/dishes/${encodeURIComponent(note.offering_id)}?${query}#comments-heading`}>
+                    {note.dish_name}
+                  </Link>
+                  <p className={styles.detail}>{note.station_name}</p>
+                  <blockquote className="mt-2 whitespace-pre-wrap break-words">{note.body}</blockquote>
+                </div>
+              </li>
+            ))}
+          </ul>}
+    </section>
+  );
+}
+
+function DashboardMeal(selection: DiningSelection) {
+  return (
+    <>
+      <Suspense fallback={<p role="status">Loading rankings…</p>}><Rankings {...selection} /></Suspense>
+      <Suspense fallback={<p role="status">Loading student notes…</p>}><StudentNotes {...selection} /></Suspense>
+    </>
+  );
+}
+
 export default function DashboardPage({ searchParams }: MenuPageProps) {
   return (
     <>
       <header className={styles.heading}>
         <h1>Dashboard</h1>
-        <p>See how students rated dishes at your dining hall for the selected meal.</p>
+        <p>See student ratings and comments for the selected meal.</p>
       </header>
       <Suspense fallback={<p className={styles.status} role="status">Loading rankings…</p>}>
-        <FilteredMenu action="/protected/dashboard" searchParams={searchParams} content={Rankings} />
+        <FilteredMenu action="/protected/dashboard" searchParams={searchParams} content={DashboardMeal} />
       </Suspense>
     </>
   );

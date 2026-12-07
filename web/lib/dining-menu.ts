@@ -40,7 +40,7 @@ export async function getDiningMenu(location: LocationKey, date: string, mealId:
   for (let offset = 0; ; offset += pageSize) {
     const { data, error } = await supabase
       .from("menu_offerings")
-      .select("offering_id, station_id, station_name, can_vote, vote_score, vote_count, offering_votes(value), offering_servings(...servings(sku, serving_size, calories, protein_g, carbs_g, fat_g, sodium_mg)), ...recipes(name)")
+      .select("offering_id, recipe_id, station_id, station_name, is_favorite, can_vote, vote_score, vote_count, offering_votes(value), offering_servings(...servings(sku, serving_size, calories, protein_g, carbs_g, fat_g, sodium_mg)), ...recipes(name)")
       .eq("location_key", location)
       .eq("date", date)
       .eq("meal_period_id", mealId)
@@ -57,6 +57,8 @@ export async function getDiningMenu(location: LocationKey, date: string, mealId:
       }
       station.dishes.push({
         id: row.offering_id,
+        recipeId: row.recipe_id,
+        isFavorite: row.is_favorite,
         name: row.name,
         canVote: row.can_vote,
         score: row.vote_score,

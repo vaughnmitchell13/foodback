@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { DishVotes } from "@/components/dish-votes";
 import { getLocationMeals, type LocationKey } from "@/lib/menu-filters";
-import { formatScore, type MenuServing, type MenuStation } from "@/lib/menu-rankings";
+import type { MenuServing, MenuStation } from "@/lib/menu-rankings";
 import styles from "./tray-station-menu.module.css";
 
 type StationMenuProps = {
@@ -86,24 +86,21 @@ export function TrayStationMenu({ station, location, date, meal, description, on
               >
                 {dish.name}
               </Link>
-              {(dish.canVote || dish.myVote !== null) && (
-                <DishVotes
-                  offeringId={dish.id}
-                  name={dish.name}
-                  canVote={dish.canVote}
-                  initialScore={dish.score}
-                  initialVote={dish.myVote}
-                  voteCount={dish.voteCount}
-                />
-              )}
+              <DishVotes
+                offeringId={dish.id}
+                location={location}
+                recipeId={dish.recipeId}
+                isFavorite={dish.isFavorite}
+                name={dish.name}
+                canVote={dish.canVote}
+                initialScore={dish.score}
+                initialVote={dish.myVote}
+                voteCount={dish.voteCount}
+              />
             </div>
             <details className={styles.details} id={`dish-${dish.id}`}>
               <summary aria-label={`Serving details for ${dish.name}`}>
                 <span>{portionLabel(dish.servings[0], 0)}</span>
-                <span className={styles.activity}>
-                  {!dish.canVote && dish.myVote === null && dish.voteCount > 0 &&
-                    `Score ${formatScore(dish.score)} · ${dish.voteCount} ${dish.voteCount === 1 ? "vote" : "votes"}`}
-                </span>
                 <ChevronDown size={15} aria-hidden="true" />
               </summary>
               <div className={styles.expanded}>

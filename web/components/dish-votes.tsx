@@ -3,10 +3,16 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
+import { FavoriteButton } from "@/components/favorite-button";
+import type { LocationKey } from "@/lib/menu-filters";
+import { formatScore } from "@/lib/menu-rankings";
 import { createClient } from "@/lib/supabase/client";
 
 type VoteProps = {
   offeringId: string;
+  location: LocationKey;
+  recipeId: string;
+  isFavorite: boolean;
   name: string;
   canVote: boolean;
   initialScore: number;
@@ -14,7 +20,7 @@ type VoteProps = {
   voteCount: number;
 };
 
-export function DishVotes({ offeringId, name, canVote, initialScore: score, initialVote: myVote, voteCount }: VoteProps) {
+export function DishVotes({ offeringId, location, recipeId, isFavorite, name, canVote, initialScore: score, initialVote: myVote, voteCount }: VoteProps) {
   const router = useRouter();
   const [refreshing, startTransition] = useTransition();
   const [pending, setPending] = useState(false);
@@ -42,7 +48,7 @@ export function DishVotes({ offeringId, name, canVote, initialScore: score, init
   const buttonClass = "inline-flex size-8 items-center justify-center rounded-full text-foreground hover:bg-accent aria-pressed:bg-[var(--tray-gold)] aria-pressed:text-[#133e2b] disabled:opacity-40 [@media(pointer:coarse)]:size-11";
   return (
     <div className="shrink-0 text-right">
-      <div role="group" aria-label={`Votes for ${name}`} className="inline-flex items-center rounded-full border bg-background p-0.5">
+      <div role="group" aria-label={`Dish actions for ${name}`} className="inline-flex items-center rounded-full border bg-background p-0.5">
         <button
           type="button"
           aria-label={`Upvote ${name}`}
@@ -54,9 +60,7 @@ export function DishVotes({ offeringId, name, canVote, initialScore: score, init
         >
           <ThumbsUp size={16} aria-hidden="true" />
         </button>
-        <span aria-live="polite" className="min-w-5 text-center text-xs font-bold tabular-nums">
-          <span className="sr-only">Score: </span>{score}
-        </span>
+        <FavoriteButton location={location} recipeId={recipeId} name={name} isFavorite={isFavorite} />
         <button
           type="button"
           aria-label={`Downvote ${name}`}
@@ -69,7 +73,9 @@ export function DishVotes({ offeringId, name, canVote, initialScore: score, init
           <ThumbsDown size={16} aria-hidden="true" />
         </button>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">{voteCount} {voteCount === 1 ? "vote" : "votes"}</p>
+      <p aria-live="polite" className="mt-1 text-xs text-muted-foreground">
+        Score {formatScore(score)} · {voteCount} {voteCount === 1 ? "vote" : "votes"}
+      </p>
       {failed && <p role="alert" className="max-w-32 text-xs">Couldn’t save your vote. Try again.</p>}
     </div>
   );

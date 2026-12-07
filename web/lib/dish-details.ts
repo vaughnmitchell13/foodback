@@ -16,6 +16,8 @@ export type NutritionServing = {
 
 export type DishDetails = {
   id: string;
+  recipeId: string;
+  isFavorite: boolean;
   location: LocationKey;
   name: string;
   description: string | null;
@@ -40,7 +42,7 @@ export async function getDishDetails(offeringId: string): Promise<DishDetailsRes
     const { data, error } = await supabase
       .from("menu_offerings")
       .select(`
-        offering_id, location_key, station_name, date, meal_period_id,
+        offering_id, recipe_id, is_favorite, location_key, station_name, date, meal_period_id,
         can_vote, vote_score, vote_count, offering_votes(value),
         ...recipes(name, description),
         offering_servings(...servings(
@@ -59,6 +61,8 @@ export async function getDishDetails(offeringId: string): Promise<DishDetailsRes
       status: "found",
       dish: {
         id: data.offering_id,
+        recipeId: data.recipe_id,
+        isFavorite: data.is_favorite,
         location: data.location_key,
         name: data.name,
         description: data.description,

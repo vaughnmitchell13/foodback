@@ -61,9 +61,8 @@
 }
 .details summary::-webkit-details-marker { display: none; }
 .details summary:hover { color: var(--tray-ink); }
-.details summary svg { flex: none; color: var(--tray-ink); }
+.details summary svg { flex: none; margin-left: auto; color: var(--tray-ink); }
 .details[open] summary svg { transform: rotate(180deg); }
-.activity { margin-left: auto; text-align: right; }
 .expanded {
   display: grid;
   gap: .75rem;

@@ -4,6 +4,8 @@ export type MenuServing = PlateServing;
 
 export type MenuDish = {
   id: string;
+  recipeId: string;
+  isFavorite: boolean;
   name: string;
   canVote: boolean;
   score: number;

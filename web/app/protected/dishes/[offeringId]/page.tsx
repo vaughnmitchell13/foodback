@@ -54,6 +54,9 @@ async function Dish({ params }: DishPageProps) {
           <h1 className="min-w-0 break-words text-2xl">{dish.name}</h1>
           <DishVotes
             offeringId={dish.id}
+            location={dish.location}
+            recipeId={dish.recipeId}
+            isFavorite={dish.isFavorite}
             name={dish.name}
             canVote={dish.canVote}
             initialScore={dish.score}

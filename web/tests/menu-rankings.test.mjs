@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getVoteSummary, rankDishes } from "../lib/menu-rankings.ts";
-import { campusClock, choosePublishedMeal, getLocationMeals, resolveMenuFilters } from "../lib/menu-filters.ts";
+import { campusClock, choosePublishedMeal, getLocationMeals, menuDateNotice, resolveMenuFilters } from "../lib/menu-filters.ts";
 
 function dish(id, score, voteCount) {
   return { id, name: id, score, voteCount, canVote: true, myVote: null, servings: [] };
@@ -98,4 +98,17 @@ test("defaults follow the latest published meal that has started in the hall's l
   assert.equal(meal("market-place", "2026-12-04T17:00:00Z"), "dinner");
   assert.equal(meal("market-place", "2026-12-03T15:30:00Z", []), undefined);
   assert.deepEqual(campusClock(new Date("2026-07-05T03:59:00Z")), { date: "2026-07-04", minutes: 1439 });
+});
+
+test("a fallback date is disclosed only when the date was automatically selected", () => {
+  const today = campusClock(new Date("2026-12-08T04:30:00Z")).date;
+  const defaults = resolveMenuFilters({});
+  assert.equal(menuDateNotice(defaults, "2026-12-07", today), undefined);
+  assert.equal(menuDateNotice(defaults, "2026-12-06", today),
+    "Today’s menu is unavailable at Commons. Showing December 6, 2026.");
+  const lunchOnly = resolveMenuFilters({ location: "market-place", meal: "lunch" });
+  assert.equal(menuDateNotice(lunchOnly, "2026-12-08", today),
+    "Today’s lunch menu is unavailable at Marketplace. Showing December 8, 2026.");
+  const chosenDate = resolveMenuFilters({ date: "2026-12-06" });
+  assert.equal(menuDateNotice(chosenDate, "2026-12-06", today), undefined);
 });

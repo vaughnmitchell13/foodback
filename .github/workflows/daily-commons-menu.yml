@@ -2,7 +2,7 @@ name: Import dining hall menus
 
 on:
   schedule:
-    - cron: "15 18 * * *"
+    - cron: "15 16 * * *"
       timezone: America/New_York
   workflow_dispatch:
     inputs:
@@ -46,4 +46,12 @@ jobs:
           LOCATION: ${{ inputs.location || 'all' }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-        run: .venv/bin/python import_day.py --date "${MENU_DATE:-$(date --date=tomorrow +%F)}" --location "$LOCATION"
+        run: |
+          read -r today clock <<< "$(date '+%F %H%M')"
+          if [[ "$GITHUB_EVENT_NAME" == schedule && "$clock" < "1615" ]]; then
+            # The evening run reached a runner after midnight.
+            service_date=$today
+          else
+            service_date=${MENU_DATE:-$(date --date="$today +1 day" +%F)}
+          fi
+          .venv/bin/python import_day.py --date "$service_date" --location "$LOCATION"

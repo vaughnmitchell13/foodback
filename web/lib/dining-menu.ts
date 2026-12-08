@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import type { MenuStation } from "@/lib/menu-rankings";
 import {
-  campusClock, choosePublishedMeal, getLocationMeals, resolveMenuFilters,
+  campusClock, choosePublishedMeal, getLocationMeals, menuDateNotice, resolveMenuFilters,
   type LocationKey, type MenuFilters, type Meal,
 } from "@/lib/menu-filters";
 
@@ -9,11 +9,13 @@ type DiningSelection = {
   location: LocationKey;
   date: string | null;
   meal: Meal | undefined;
+  dateNotice?: string;
   status: "invalid" | "empty" | "error" | "ready";
 };
 
 export async function resolveDiningFilters(filters: MenuFilters): Promise<DiningSelection> {
-  const { location, date, meal, valid } = resolveMenuFilters(filters);
+  const requested = resolveMenuFilters(filters);
+  const { location, date, meal, valid } = requested;
   const selection = { location, date, meal };
   if (!valid) return { ...selection, status: "invalid" };
   if (date && meal) return { ...selection, status: "ready" };
@@ -29,7 +31,10 @@ export async function resolveDiningFilters(filters: MenuFilters): Promise<Dining
 
   const serviceDate = data[0].service_date;
   const selectedMeal = meal ?? choosePublishedMeal(location, serviceDate, data.map(row => row.period_id), now);
-  return { location, date: serviceDate, meal: selectedMeal, status: selectedMeal ? "ready" : "empty" };
+  return {
+    location, date: serviceDate, meal: selectedMeal, status: selectedMeal ? "ready" : "empty",
+    dateNotice: menuDateNotice(requested, serviceDate, now.date),
+  };
 }
 
 export async function getDiningMenu(location: LocationKey, date: string, mealId: number) {

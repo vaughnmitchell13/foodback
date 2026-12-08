@@ -114,7 +114,7 @@ export function MenuStations({ stations, location, date, meal }: { stations: Men
         </div>
       </div>
       <section aria-labelledby="popular-today" className={styles.popular}>
-        <h2 id="popular-today">Popular Today</h2>
+        <h2 id="popular-today">Popular for this meal</h2>
         {popular.length ? (
           <ul>
             {popular.map(dish => (

@@ -15,7 +15,7 @@ export async function FilteredMenu({ action, searchParams, content: Content }: M
   action: MenuFilterRoute;
   content: ComponentType<DiningSelection>;
 }) {
-  const { location, date, meal, status } = await resolveDiningFilters(await searchParams);
+  const { location, date, meal, status, dateNotice } = await resolveDiningFilters(await searchParams);
   let body;
   if (status === "empty") {
     body = <p className={styles.status}>No menu published for this selection at {getLocationLabel(location)}.</p>;
@@ -42,6 +42,7 @@ export async function FilteredMenu({ action, searchParams, content: Content }: M
         ))}
       </nav>
       <LiveMenuFilters action={action} location={location} date={date} meal={meal?.value}>
+        {dateNotice && <p className={styles.status} role="status">{dateNotice}</p>}
         {body}
       </LiveMenuFilters>
     </>

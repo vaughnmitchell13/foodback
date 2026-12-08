@@ -40,6 +40,13 @@ export function resolveMenuFilters(filters: MenuFilters) {
   return { location: key, date, meal, valid };
 }
 
+export function menuDateNotice(requested: ReturnType<typeof resolveMenuFilters>, serviceDate: string, today: string) {
+  if (requested.date || serviceDate === today) return;
+  const menu = requested.meal ? `${requested.meal.value} menu` : "menu";
+  const displayedDate = new Date(serviceDate).toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
+  return `Today’s ${menu} is unavailable at ${getLocationLabel(requested.location)}. Showing ${displayedDate}.`;
+}
+
 export function campusClock(now: Date) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",

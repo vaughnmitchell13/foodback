@@ -3,32 +3,29 @@
 ## Problem Statement
 W&M Dining offers students the ability to text 'WMDINING' to 78779 if they have any questions, concerns, or feedback on anything dining-related, However, students don't really have a place to share comments about the general quality of the food they eat. W&M Dining takes foreign object reports and accomodating for allergies seriously, but can you imagine a student submitting a comment on how "soggy" the fries are and expecting a genuine response back? In other words, W&M Dining concerns itself mainly with the logistical/operations side of the dining experience more than fielding feedback from students about what they actually eat. This is not necessarily a "flaw" per se as much as it is a function of the dining department, but there is largely a gap in how students and the dining department interface.
 
+Additionally, a large problem that students face in the dining halls is when items are not displaying accurate nutrition information, whether it be unreplaced Aramark labels or TV screens that reflect inaccurate calorie totals. Foodback's data collection allows students to precisely understand the nutrition information given serving sizes, and ultimately enable students to build plates they plan to eat so they know their intake before walking in the dining hall.
+
 ## Solution
-Foodback seeks to be a casual, low-stakes, upvote/downvote oriented app that students can provide recommendations on what is actually good food and what should be avoided that day. The dining experience at W&M seems to be something that students bond over not because it is world-class, but because it is questionable. With Westwoods set to open in Spring 2027, and especially because students are expecting an improvement in quality, Foodback can be the middleman that connects students on the dining experience.
+Foodback seeks to be a casual, feedback-based app that students can provide recommendations on what is actually good food and what should be avoided that day, while maintaining the ability to . The dining experience at W&M seems to be something that students bond over not because it is world-class, but because it is questionable. With Westwoods set to open in Spring 2027, and especially because students are expecting an improvement in quality, Foodback can be the middleman that connects students on the dining experience.
 
 ## What Foodback Automates
-Foodback automates data collection in an area that W&M Dining currently, to our awareness, does not collect data on. This automation can be used to provide feedback to the dining service department on what items students enjoy or dislike, and in turn improve menus going forward. We believe that since Foodback is an app developed by students, they will feel more comfortable expressing their feedback.
+Foodback automates data collection in an area that W&M Dining currently, to our awareness, does not collect data on. Feedback that W&M accepts is primarily through reports, but no open-ended platform exists quite yet. This application can be used to provide feedback to the dining service department on what items students enjoy or dislike, allow students to reliably plan their meals, and in turn improve menus going forward. We believe that since Foodback is an app developed by students, they will feel more comfortable expressing their feedback.
 
-## Proposed Features
-- Menu tab: Contains today's menu with user interactions and comments tagged underneath. Organized by breakfast, lunch and dinner.
-- Dashboard: Contains most popular items and least popular items for that day/week
-- Meal planning: Workflow that recommends items based on your proposed intake that week
-- ...
+## Features
+- Menu: Contains today's Commons and Marketplace menus across all stations. Organized by breakfast, lunch and dinner. Filters available by date and meal (Commons: Breakfast, brunch, lunch, dinner, all day; Marketplace: Breakfast, lunch, dinner). Menus populated by a daily GitHub Actions workflow that queries, transforms, and loads menu data into Foodback for the next day. A map for Commons makes the user experience easier to find items, though Marketplace's map is not implemented.
+- Rating: Users can upvote/downvote items. Voting opens on an item when it is actually served to students.
+- Dish Details/Comments: Each dish earns its own page for nutrition information, ingredients, allergens, and the ability to comment on dishes that other users can browse. 
+- Dashboard: Contains most popular items and least popular items for the filtered date, meal, and dining hall. Featured comments (student notes) are scored by SQL functions. A 0 is assigned to standalone reactions and unrecognizable reviews, a 1 is assigned to general impressions about the dish itself, and a 2 is assigned to concrete observations like texture, taste, temperature, or size.
+- Favorites: On a menu, users can tag items they enjoyed and favorite them.
+- Build-a-plate: For a selected date, meal, and dining hall, students can select items that sum nutrition information across all selected items.
+- WM-secured authentication/authorization: Foodback protects WM dining data and exposes ratings/comments only to users that sign-up with a WM email. 
+- Content moderation: Comments are passed to OpenAI's content moderation API (omni-moderation-latest), which does a preliminary check before Foodback accepts and scores them.
 
-## Daily dining hall menu import
+## Technology stack
 
-The import is scheduled once a day at 4:15 p.m. Eastern for the next campus date. It covers breakfast, brunch, lunch, dinner, and all-day menus for Commons and breakfast, lunch, and dinner for Marketplace. If one meal fails, the other meals are still attempted. [Import workflow](.github/workflows/daily-commons-menu.yml)
-
-GitHub can delay scheduled jobs. A job that starts after midnight and before the next scheduled time imports the current campus date. If GitHub drops a run, use the manual retry below. [GitHub scheduling behavior](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
-
-To enable the schedule, add `SUPABASE_URL` and `SUPABASE_SECRET_KEY` as repository secrets under **Settings → Secrets and variables → Actions** and put the workflow on the default branch. To retry a date, open **Actions → Import dining hall menus → Run workflow**, enter the service date, and select a hall or both halls. The loader uses the existing offering IDs when rerun.
-
-For a local check, run `uv run --locked python import_day.py --date 2026-12-03 --location market-place --dry-run` from `python/`. This fetches and validates the meals without uploading them. Use `--location all` to check both halls. Omitting the flag preserves the Commons-only CLI behavior.
-
-Verified users can browse published menus in advance. Votes open at the hall's regular service start in Williamsburg and remain open after the meal. Commons breakfast opens at 7 a.m., lunch at 10 a.m., and dinner at 3:30 p.m. Commons brunch and all-day stay locked. Marketplace weekday breakfast opens at 7 a.m. and lunch at 10:30 a.m. Its two published weekend morning menus open at 10 a.m. Marketplace dinner opens daily at 4 p.m. [Commons hours](https://williamandmary.mydininghub.com/en/location/commons-dining-hall) · [Marketplace hours](https://williamandmary.mydininghub.com/en/location/market-place)
-
-Each dish shows its net score, vote count, and the signed-in student's current vote. Once service starts, a verified student can upvote or downvote it. Changing direction replaces the previous vote; clicking the selected direction again removes it. The database checks eligibility when setting or changing votes and allows verified students to withdraw their own votes. It shares only aggregates and the student's own vote. Popular for this meal and Most liked include only positive scores; Least liked includes only negative scores. Zero-score items appear in neither ranking.
-
-## Concerns
-- Content moderation is important here, we should be cautious about users commenting anything about food items. Prioritize reactions will be limited to upvotes, downvotes, and tags (thumbs up emoji, thumbs down emoji, fire emoji, vomit emoji, etc.); comments still available.
-- Authentication and authorization limited to W&M students only: one student, one vote.
+| Component | How Foodback uses it |
+| --- | --- |
+| Web app | Vercel hosts the Next.js App Router application. The interface is built with React and TypeScript and styled with Tailwind CSS and CSS Modules. [Web app](web/) |
+| Database and sign-in | Supabase hosts PostgreSQL, which stores menus, nutrition data, votes, favorites, and comments. Supabase Auth handles email verification for `@wm.edu` accounts. Row-level security policies and SQL functions control access to the data. [Database migrations](supabase/migrations/) |
+| Daily menu import | GitHub Actions runs a Python importer that fetches Commons and Marketplace menus from W&M Dining’s GraphQL API, transforms the recipes and serving sizes, and writes them to PostgreSQL for the web app to read. [Import workflow](.github/workflows/daily-commons-menu.yml) · [Python importer](python/import_day.py) |
+| Comment moderation and Student notes | Supabase Cron invokes a TypeScript Edge Function when comments are waiting for screening. The worker checks for contact details and sends eligible comment text to OpenAI’s `omni-moderation-latest`. PostgreSQL scores published comments and selects up to three Student notes for the selected hall, date, and meal. [Moderation worker](supabase/functions/screen-comments/worker.ts) · [Student notes rules](web/README.md#how-student-notes-are-selected) |
